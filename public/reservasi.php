@@ -91,7 +91,7 @@ $rooms = $pdo->query("SELECT id_tempat, nama_tempat, kapasitas FROM tempat WHERE
                     <?php if (empty($_SESSION['user'])): ?>
                     <p class="reservation-login-notice" role="note">Pastikan login terlebih dahulu sebelum mengisi formulir reservasi.</p>
                     <?php endif; ?>
-                    <form id="reservation-request-form">
+                    <form id="reservation-request-form" data-login-required="<?= empty($_SESSION['user']) ? 'true' : 'false' ?>">
                         <div class="reservation-alert-overlay" id="reservation-message" role="alertdialog" aria-modal="true" aria-labelledby="reservation-message-title" hidden>
                             <div class="reservation-alert-box">
                                 <button type="button" class="reservation-alert-close" aria-label="Tutup">&times;</button>
@@ -140,7 +140,7 @@ $rooms = $pdo->query("SELECT id_tempat, nama_tempat, kapasitas FROM tempat WHERE
     <?php require __DIR__ . '/_auth-modal.php'; ?>
     <script src="/js/api.js"></script>
     <script src="/js/main.js?v=20261128-auth-modal"></script>
-    <script src="/js/reservasi.js?v=20261125-reservation-popup"></script>
+    <script src="/js/reservasi.js?v=20261201-login-reminder"></script>
     <script src="/js/phone-validation.js"></script>
     <script src="/js/login.js"></script>
 </body>

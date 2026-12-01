@@ -13,8 +13,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const closeMessage = () => { if (message) message.hidden = true; };
     message?.querySelector('.reservation-alert-close').addEventListener('click', closeMessage);
+    message?.querySelector('.reservation-login-link').addEventListener('click', closeMessage);
     message?.addEventListener('click', event => { if (event.target === message) closeMessage(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && message && !message.hidden) closeMessage(); });
+    if (form.dataset.loginRequired === 'true') {
+        showMessage('Silakan login terlebih dahulu sebelum mengisi formulir reservasi.', false, true);
+    }
     form.addEventListener('input', () => showMessage(''));
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -33,10 +37,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 deskripsi_acara: document.getElementById('reserve-desc').value.trim()
             };
             if (data.jam_selesai <= data.jam_mulai) throw new Error('Jam selesai harus setelah jam mulai.');
-            await apiRequest('reservasi/tambah_reservasi.php', { method: 'POST', body: data });
-            showMessage('Pengajuan reservasi tersimpan dan menunggu persetujuan admin.', true);
+            const result = await apiRequest('reservasi/tambah_reservasi.php', { method: 'POST', body: data });
+            const room = document.getElementById('reserve-place').selectedOptions[0]?.textContent.trim() || '-';
+            const whatsappText = [
+                'Halo Rumah Budaya Ratna, saya baru saja mengajukan reservasi ruang melalui SIMART.',
+                `ID pengajuan: ${result.data?.id_reservasi ?? '-'}`,
+                `Ruangan: ${room}`,
+                `Tanggal: ${data.tanggal_acara}`,
+                `Waktu: ${data.jam_mulai}–${data.jam_selesai}`,
+                `Nama acara: ${data.nama_acara}`,
+                `Penanggung jawab: ${data.penanggung_jawab}`,
+                `Nomor WhatsApp: ${data.kontak_wa}`,
+                ...(data.deskripsi_acara ? [`Deskripsi: ${data.deskripsi_acara}`] : [])
+            ].join('\n');
             redirectingAfterSubmit = true;
-            window.setTimeout(() => location.assign('/riwayat.php'), 1600);
+            location.assign(`https://wa.me/6287865169799?text=${encodeURIComponent(whatsappText)}`);
         } catch (error) {
             const needsLogin = error.status === 401;
             showMessage(error.message, false, needsLogin);
