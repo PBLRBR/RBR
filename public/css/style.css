@@ -347,6 +347,42 @@ body {
   color: #a0aec0;
 }
 
+.ruang-grid-rooms {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ruang-grid-rooms .ruang-image {
+  position: relative;
+  display: block;
+  height: 220px;
+  overflow: hidden;
+  color: #fff;
+}
+
+.ruang-grid-rooms .ruang-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.ruang-grid-rooms .ruang-card:hover .ruang-image img {
+  transform: scale(1.035);
+}
+
+.ruang-grid-rooms .ruang-image span {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: rgba(34, 28, 24, 0.7);
+  color: #fff;
+  font-weight: 600;
+}
+
 .ruang-info {
   padding: 20px;
 }
@@ -476,6 +512,91 @@ body {
   padding: 10px;
   border: 1px solid #cbd5e0;
   border-radius: 6px;
+}
+
+.room-choice-list {
+  display: grid;
+  gap: 10px;
+}
+
+.room-choice {
+  position: relative;
+}
+
+.room-choice-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e0;
+  border-radius: 8px;
+  background: #fff;
+  color: #302720;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.room-choice-button:hover,
+.room-choice-button:focus-visible,
+.room-choice-button[aria-pressed="true"] {
+  border-color: #8a5a35;
+  background: #fbf6ef;
+  box-shadow: 0 0 0 2px rgba(138, 90, 53, 0.12);
+  outline: none;
+}
+
+.room-choice-button small {
+  flex: 0 0 auto;
+  color: #6d6259;
+}
+
+.room-preview {
+  position: absolute;
+  z-index: 20;
+  right: calc(100% + 14px);
+  top: 50%;
+  display: none;
+  width: min(340px, 42vw);
+  overflow: hidden;
+  transform: translateY(-50%);
+  border: 1px solid rgba(48, 39, 32, 0.15);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(38, 30, 24, 0.22);
+  pointer-events: none;
+}
+
+.room-choice:hover .room-preview,
+.room-choice:focus-within .room-preview {
+  display: block;
+}
+
+.room-preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.room-preview > span {
+  display: block;
+  padding: 9px 12px;
+  color: #302720;
+  font-weight: 600;
+}
+
+@media (max-width: 850px) {
+  .room-preview {
+    right: auto;
+    left: 0;
+    top: auto;
+    bottom: calc(100% + 8px);
+    width: min(340px, 78vw);
+    transform: none;
+  }
 }
 
 /* Modal Styling */

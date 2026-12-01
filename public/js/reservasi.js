@@ -2,6 +2,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('reservation-request-form');
     if (!form) return;
     const message = document.getElementById('reservation-message');
+    const placeInput = document.getElementById('reserve-place');
+    form.querySelectorAll('.room-choice-button').forEach(button => {
+        button.addEventListener('click', () => {
+            placeInput.value = button.dataset.roomId;
+            form.querySelectorAll('.room-choice-button').forEach(option => {
+                option.setAttribute('aria-pressed', String(option === button));
+            });
+            showMessage('');
+        });
+    });
     let redirectingAfterSubmit = false;
     const showMessage = (text, success = false, needsLogin = false) => {
         if (!message) return;
@@ -23,6 +33,10 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         showMessage('');
+        if (!placeInput.value) {
+            showMessage('Pilih ruangan terlebih dahulu.');
+            return;
+        }
         const button = form.querySelector('[type="submit"]');
         button.disabled = true;
         try {

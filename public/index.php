@@ -15,7 +15,7 @@ foreach ($preview as $b) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/style.css?v=20261201-room-choice">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
 </head>
 
@@ -110,21 +110,29 @@ foreach ($preview as $b) {
                 <h2>Reservasi Ruang Budaya</h2>
                 <p>Ruangan representatif untuk kegiatan budaya, literasi, diskusi, dan kreatif Anda.</p>
             </div>
-            <div class="ruang-grid-two">
+            <div class="ruang-grid-two ruang-grid-rooms">
                 <div class="ruang-card">
-                    <div class="ruang-image"><span>Pendopo Utama</span></div>
+                    <div class="ruang-image"><img src="/images/halaman-rumah.png" alt="Halaman Rumah Budaya Ratna" loading="lazy"><span>Halaman Rumah</span></div>
                     <div class="ruang-info">
                         <span class="capacity-tag">👥 100-150 Orang</span>
-                        <h3>Pendopo Utama</h3>
+                        <h3>Halaman Rumah</h3>
                         <p>Area terbuka beratap joglo, ideal untuk pertunjukan seni, pameran, dan lokakarya.</p>
                     </div>
                 </div>
                 <div class="ruang-card">
-                    <div class="ruang-image"><span>Ruang Diskusi &amp; Lesehan</span></div>
+                    <div class="ruang-image"><img src="/images/ruang-anno.png" alt="Suasana kegiatan di Rumah Anno" loading="lazy"><span>Rumah Anno</span></div>
+                    <div class="ruang-info">
+                        <span class="capacity-tag">👥 16-40 Orang</span>
+                        <h3>Rumah Anno</h3>
+                        <p>Ruang dalam yang nyaman untuk kegiatan literasi, pertemuan, dan acara komunitas.</p>
+                    </div>
+                </div>
+                <div class="ruang-card">
+                    <div class="ruang-image"><img src="/images/ruang-diskusi.png" alt="Suasana ruang diskusi" loading="lazy"><span>Ruang Diskusi</span></div>
                     <div class="ruang-info">
                         <span class="capacity-tag">👥 16-40 Orang</span>
                         <h3>Ruang Diskusi &amp; Lesehan</h3>
-                        <p>Ruang tertutup dengan papan tulis dan proyektor, pas untuk rapat dan diskusi komunitas.</p>
+                        <p>Ruang nyaman untuk rapat, belajar bersama, dan diskusi komunitas.</p>
                     </div>
                 </div>
             </div>
