@@ -65,7 +65,7 @@ foreach ($preview as $b) {
                 <h2>Rumah Budaya Ratna</h2>
                 <p>Rumah Budaya Ratna adalah ruang publik berbasis literasi dan budaya di kawasan Diponegoro, Malang. Pengelolaannya dilakukan secara swadaya agar koleksi buku, ruang berkumpul, dan kedai kopi dapat mendukung kegiatan masyarakat.</p>
                 <p>Di sini, pengunjung dapat membaca, berdiskusi, mengerjakan tugas, serta menikmati kegiatan seni seperti bedah karya, pembacaan puisi, teater, musik, dan seni tradisional. Rumah Budaya Ratna menjadi ruang yang terbuka bagi masyarakat untuk belajar, berkarya, dan berinteraksi.</p>
-                <a href="/tentang.php" class="btn-primary">Tentang Rumah Budaya Ratna <span aria-hidden="true">&rarr;</span></a>
+                <a href="/tentang.php" class="btn-primary">Tentang Rumah Budaya Ratna </span></a>
             </div>
         </div>
     </section>
