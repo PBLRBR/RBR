@@ -21,6 +21,12 @@ $schedule = [];
 foreach (array_slice($approved, 0, 12) as $r)
     $schedule[] = [$r['nama_tempat'], $r['nama_acara'], substr($r['jam_mulai'], 0, 5) . '–' . substr($r['jam_selesai'], 0, 5) . ' (' . $r['tanggal_acara'] . ')'];
 $rooms = $pdo->query("SELECT id_tempat, nama_tempat, kapasitas FROM tempat WHERE status = 'aktif' ORDER BY nama_tempat")->fetchAll(PDO::FETCH_ASSOC);
+$roomImage = static function (string $name): string {
+    $name = mb_strtolower($name, 'UTF-8');
+    if (str_contains($name, 'anno')) return '/images/ruang-anno.png';
+    if (str_contains($name, 'diskusi')) return '/images/ruang-diskusi.png';
+    return '/images/halaman-rumah.png';
+};
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -30,7 +36,7 @@ $rooms = $pdo->query("SELECT id_tempat, nama_tempat, kapasitas FROM tempat WHERE
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/style.css?v=20261201-room-choice">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
 </head>
 
@@ -102,14 +108,22 @@ $rooms = $pdo->query("SELECT id_tempat, nama_tempat, kapasitas FROM tempat WHERE
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Pilih Ruangan</label>
-                            <select id="reserve-place" required>
-                                <option value="">-- Pilih Ruangan --</option>
-                                <?php foreach ($rooms as $room): ?>
-                                    <option value="<?= (int) $room['id_tempat'] ?>"><?= esc($room['nama_tempat']) ?>
-                                        (<?= (int) $room['kapasitas'] ?> orang)</option>
+                            <label id="reserve-place-label">Pilih Ruangan</label>
+                            <input type="hidden" id="reserve-place" value="">
+                            <div class="room-choice-list" role="group" aria-labelledby="reserve-place-label" aria-required="true">
+                                <?php foreach ($rooms as $room): $image = $roomImage((string) $room['nama_tempat']); ?>
+                                    <div class="room-choice">
+                                        <button type="button" class="room-choice-button" data-room-id="<?= (int) $room['id_tempat'] ?>" aria-pressed="false">
+                                            <span><?= esc($room['nama_tempat']) ?></span>
+                                            <small><?= (int) $room['kapasitas'] ?> orang</small>
+                                        </button>
+                                        <span class="room-preview" role="tooltip">
+                                            <img src="<?= esc($image) ?>" alt="Foto <?= esc($room['nama_tempat']) ?>">
+                                            <span><?= esc($room['nama_tempat']) ?></span>
+                                        </span>
+                                    </div>
                                 <?php endforeach; ?>
-                            </select>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label>Tanggal acara</label>
@@ -140,7 +154,7 @@ $rooms = $pdo->query("SELECT id_tempat, nama_tempat, kapasitas FROM tempat WHERE
     <?php require __DIR__ . '/_auth-modal.php'; ?>
     <script src="/js/api.js"></script>
     <script src="/js/main.js?v=20261128-auth-modal"></script>
-    <script src="/js/reservasi.js?v=20261201-login-reminder"></script>
+    <script src="/js/reservasi.js?v=20261201-room-choice"></script>
     <script src="/js/phone-validation.js"></script>
     <script src="/js/login.js"></script>
 </body>
