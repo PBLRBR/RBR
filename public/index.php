@@ -114,7 +114,7 @@ foreach ($preview as $b) {
                 <div class="ruang-card">
                     <div class="ruang-image"><img src="/images/halaman-rumah.png" alt="Halaman Rumah Budaya Ratna" loading="lazy"><span>Halaman Rumah</span></div>
                     <div class="ruang-info">
-                        <span class="capacity-tag">👥 100-150 Orang</span>
+                        <span class="capacity-tag">👥 50 Orang</span>
                         <h3>Halaman Rumah</h3>
                         <p>Area terbuka beratap joglo, ideal untuk pertunjukan seni, pameran, dan lokakarya.</p>
                     </div>
@@ -122,7 +122,7 @@ foreach ($preview as $b) {
                 <div class="ruang-card">
                     <div class="ruang-image"><img src="/images/ruang-anno.png" alt="Suasana kegiatan di Rumah Anno" loading="lazy"><span>Rumah Anno</span></div>
                     <div class="ruang-info">
-                        <span class="capacity-tag">👥 16-40 Orang</span>
+                        <span class="capacity-tag">👥 10-40 Orang</span>
                         <h3>Rumah Anno</h3>
                         <p>Ruang dalam yang nyaman untuk kegiatan literasi, pertemuan, dan acara komunitas.</p>
                     </div>
@@ -130,8 +130,8 @@ foreach ($preview as $b) {
                 <div class="ruang-card">
                     <div class="ruang-image"><img src="/images/ruang-diskusi.png" alt="Suasana ruang diskusi" loading="lazy"><span>Ruang Diskusi</span></div>
                     <div class="ruang-info">
-                        <span class="capacity-tag">👥 16-40 Orang</span>
-                        <h3>Ruang Diskusi &amp; Lesehan</h3>
+                        <span class="capacity-tag">👥 5-10 Orang</span>
+                        <h3>Ruang Diskusi dan Cafe </h3>
                         <p>Ruang nyaman untuk rapat, belajar bersama, dan diskusi komunitas.</p>
                     </div>
                 </div>
