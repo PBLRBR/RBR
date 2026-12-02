@@ -165,26 +165,76 @@ document.addEventListener('DOMContentLoaded', () => {
     const bookCards = document.querySelectorAll('.book-card');
     if (searchInput && bookCards.length) {
         let category = 'semua';
+        let currentPage = 1;
+        const pageSizeSelect = document.getElementById('books-per-page');
+        const pagination = document.getElementById('book-pagination');
         const filterBooks = () => {
             const q = searchInput.value.toLowerCase().trim();
-            let visible = 0;
-            bookCards.forEach(card => {
+            const matchingBooks = [...bookCards].filter(card => {
                 const text = card.querySelector('.book-title').textContent.toLowerCase()
                     + ' ' + card.querySelector('.author').textContent.toLowerCase();
-                const ok = text.includes(q) && (category === 'semua' || card.dataset.category === category);
-                card.style.display = ok ? 'block' : 'none';
-                if (ok) visible++;
+                return text.includes(q) && (category === 'semua' || card.dataset.category === category);
             });
-            document.getElementById('no-result').style.display = visible === 0 ? 'block' : 'none';
+            const selectedPageSize = pageSizeSelect?.value || '24';
+            const booksPerPage = selectedPageSize === 'all'
+                ? Math.max(matchingBooks.length, 1)
+                : Math.max(Number.parseInt(selectedPageSize, 10) || 24, 1);
+            const pageCount = Math.ceil(matchingBooks.length / booksPerPage);
+            currentPage = Math.min(currentPage, Math.max(pageCount, 1));
+            const firstBook = (currentPage - 1) * booksPerPage;
+            const visibleBooks = new Set(matchingBooks.slice(firstBook, firstBook + booksPerPage));
+            bookCards.forEach(card => {
+                card.style.display = visibleBooks.has(card) ? 'flex' : 'none';
+            });
+            document.getElementById('no-result').style.display = matchingBooks.length === 0 ? 'block' : 'none';
+
+            if (!pagination) return;
+            pagination.replaceChildren();
+            pagination.hidden = pageCount <= 1;
+            if (pageCount <= 1) return;
+
+            const addPageButton = (label, page, { current = false, disabled = false, ariaLabel = label } = {}) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = `tag${current ? ' active' : ''}`;
+                button.textContent = label;
+                button.disabled = disabled;
+                button.setAttribute('aria-label', ariaLabel);
+                if (current) button.setAttribute('aria-current', 'page');
+                button.addEventListener('click', () => {
+                    currentPage = page;
+                    filterBooks();
+                    document.querySelector('.book-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+                pagination.append(button);
+            };
+            addPageButton('Sebelumnya', currentPage - 1, { disabled: currentPage === 1, ariaLabel: 'Halaman sebelumnya' });
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(pageCount, currentPage + 2);
+            if (startPage > 1) {
+                addPageButton('1', 1, { current: currentPage === 1, ariaLabel: 'Halaman 1' });
+                if (startPage > 2) pagination.append(document.createTextNode('…'));
+            }
+            for (let page = startPage; page <= endPage; page++) {
+                addPageButton(String(page), page, { current: currentPage === page, ariaLabel: `Halaman ${page}` });
+            }
+            if (endPage < pageCount) {
+                if (endPage < pageCount - 1) pagination.append(document.createTextNode('…'));
+                addPageButton(String(pageCount), pageCount, { current: currentPage === pageCount, ariaLabel: `Halaman ${pageCount}` });
+            }
+            addPageButton('Berikutnya', currentPage + 1, { disabled: currentPage === pageCount, ariaLabel: 'Halaman berikutnya' });
         };
-        searchInput.addEventListener('input', filterBooks);
+        searchInput.addEventListener('input', () => { currentPage = 1; filterBooks(); });
+        pageSizeSelect?.addEventListener('change', () => { currentPage = 1; filterBooks(); });
         filterTags.addEventListener('click', e => {
             if (e.target.tagName !== 'BUTTON') return;
             filterTags.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
             e.target.classList.add('active');
             category = e.target.dataset.category;
+            currentPage = 1;
             filterBooks();
         });
+        filterBooks();
     }
 
     // kalender reservasi (tanggal terisi dari data-booked-dates)
