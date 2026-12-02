@@ -15,17 +15,26 @@ $categories = array_unique(array_column($books, 2));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/style.css?v=20261202-katalog-filter-900">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
     <style>
         .book-grid { grid-template-columns:repeat(auto-fill, minmax(185px, 1fr)); gap:16px; }
-        .book-card-link { cursor:pointer; }
+        .book-card-link { display:flex; flex-direction:column; cursor:pointer; }
         .book-card-link:focus-visible { outline:3px solid var(--ochre); outline-offset:3px; }
-        .book-card-link .book-cover { height:150px; }
-        .book-card-link .book-info { padding:12px; }
+        .book-card-link .book-cover { height:150px; flex:0 0 150px; }
+        .book-card-link .book-info { display:flex; flex:1; flex-direction:column; padding:12px; }
         .book-card-link .book-title { font-size:1rem; }
-        .book-card-link .book-footer { gap:8px; font-size:.84rem; }
-        @media(max-width:480px) { .book-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .book-card-link .book-cover { height:125px; } .book-card-link .book-info { padding:10px; } }
+        .book-card-link .book-footer { gap:8px; margin-top:auto; padding-top:16px; font-size:.84rem; }
+        .book-pagination { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:28px 0; }
+        .book-pagination[hidden] { display:none; }
+        .book-pagination .tag:disabled { cursor:not-allowed; opacity:.5; }
+        .book-pagination[aria-label] { scroll-margin-top:24px; }
+        .catalog-page-size { display:flex; align-items:center; gap:8px; margin-top:14px; color:var(--color-text-muted); font-size:.92rem; }
+        .catalog-page-size select { width:auto; padding:7px 28px 7px 10px; border:1px solid var(--color-border); border-radius:6px; background:var(--color-bg-card); color:var(--color-text-main); }
+        .filter-panel .filter-tags { flex-wrap:nowrap; overflow:visible; gap:8px; padding-bottom:0; }
+        .filter-panel .filter-tags .tag { flex:0 0 auto; white-space:nowrap; }
+        @media(max-width:900px) { .filter-panel .filter-tags { flex-wrap:wrap; } }
+        @media(max-width:480px) { .book-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .book-card-link .book-cover { height:125px; flex-basis:125px; } .book-card-link .book-info { padding:10px; } }
     </style>
     <style>
         .book-footer .detail-link { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:9px 16px; border:1px solid var(--terracotta); border-radius:999px; background:var(--terracotta); color:#fff; font-size:.82rem; font-weight:700; letter-spacing:.02em; box-shadow:0 5px 14px rgba(145,74,51,.18); transition:transform .2s ease, background .2s ease, box-shadow .2s ease; }
@@ -67,6 +76,17 @@ $categories = array_unique(array_column($books, 2));
                 <button class="tag" data-category="<?= htmlspecialchars($kategori) ?>"><?= htmlspecialchars($kategori) ?></button>
                 <?php endforeach; ?>
             </div>
+            <label class="catalog-page-size" for="books-per-page">
+                Tampilkan
+                <select id="books-per-page">
+                    <option value="12">12</option>
+                    <option value="24" selected>24</option>
+                    <option value="36">36</option>
+                    <option value="48">48</option>
+                    <option value="all">Semua</option>
+                </select>
+                buku per halaman
+            </label>
         </div>
 
         <!-- daftar buku -->
@@ -90,6 +110,7 @@ $categories = array_unique(array_column($books, 2));
             </article>
             <?php endforeach; ?>
         </div>
+        <nav id="book-pagination" class="book-pagination" aria-label="Halaman katalog buku" hidden></nav>
         <p id="no-result" class="text-center margin-top-30" style="display:none;color:var(--color-text-muted)">Buku tidak ditemukan.</p>
     </main>
 
@@ -97,7 +118,7 @@ $categories = array_unique(array_column($books, 2));
     <?php require __DIR__ . '/_footer.php'; ?>
     <?php require __DIR__ . '/_auth-modal.php'; ?>
     <script src="/js/api.js"></script>
-    <script src="/js/main.js?v=20261128-auth-modal"></script>
+    <script src="/js/main.js?v=20261202-katalog-pagination-v2"></script>
     <script src="/js/login.js"></script>
     <script src="/js/phone-validation.js"></script>
 </body>
