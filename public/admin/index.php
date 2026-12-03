@@ -174,7 +174,6 @@
       HAVING SUM(d.jumlah_beli) > 0
   ) SELECT judul, total_terjual, pendapatan FROM penjualan_buku
     ORDER BY total_terjual DESC, pendapatan DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
-  $totalPengunjung = (int)$pdo->query('SELECT COUNT(*) FROM buku_tamu')->fetchColumn();
   $latest = $pdo->query(
       'SELECT
           t.id_transaksi,
@@ -284,8 +283,8 @@
                       </div>
                       <div class="stat-card">
                           <h4>Total Kunjungan</h4>
-                          <p class="stat-number"><?= $totalPengunjung ?></p>
-                          <span class="stat-trend neutral">Total catatan buku tamu</span>
+                        <p class="stat-number">…</p>
+                        <span class="stat-trend neutral">Memuat laporan</span>
                       </div>
                   </div>
 

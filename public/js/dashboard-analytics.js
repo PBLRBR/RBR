@@ -34,7 +34,7 @@
         const url = apiUrl(`laporan/${endpoint}.php?` + new URLSearchParams({ periode: period }));
         const response = await fetch(url, {
             credentials: 'same-origin', cache: 'no-store',
-            headers: { Accept: 'application/json', ...(pageUserId ? {'X-SIMART-User': pageUserId} : {}) },
+            headers: { Accept: 'application/json', ...(pageUserId ? { 'X-SIMART-User': pageUserId } : {}) },
             signal,
         });
         handleSessionUnauthorized(response.status, `laporan/${endpoint}.php`);
@@ -209,12 +209,6 @@
             if (figure) figure.textContent = value;
             if (caption) caption.textContent = foot;
         };
-        if (cards[3]) {
-            const heading = cards[3].querySelector('h4');
-            const footer = cards[3].querySelector('.stat-trend');
-            if (heading) heading.textContent = 'Total Kunjungan';
-            if (footer) footer.textContent = 'Sepanjang waktu, tidak mengikuti filter';
-        }
 
         const buttons = [...filters.querySelectorAll('.period-filter')];
         let activeRequest = null;
@@ -238,10 +232,12 @@
             setCard(0, 'Omzet Periode', '…', 'Memuat laporan');
             setCard(1, 'Buku Terjual', '…', 'Memuat laporan');
             setCard(2, 'Reservasi Disetujui', '…', 'Memuat laporan');
+            setCard(3, 'Total Kunjungan', '…', 'Memuat laporan');
 
-            const [sales, rooms] = await Promise.allSettled([
+            const [sales, rooms, visits] = await Promise.allSettled([
                 getReport('tren_penjualan', period, activeRequest.signal),
                 getReport('utilisasi_ruang', period, activeRequest.signal),
+                getReport('ringkasan_kunjungan', period, activeRequest.signal),
             ]);
             if (requestId !== requestCounter) return;
             const errors = [];
@@ -269,6 +265,17 @@
                 setCard(2, 'Reservasi Disetujui', '—', 'Data belum tersedia');
                 showEmpty(roomsChart, 'Grafik ruangan tidak dapat dimuat.');
                 errors.push(`Ruangan: ${rooms.reason?.message || 'gagal memuat'}`);
+            }
+            if (visits.status === 'fulfilled') {
+                setCard(
+                    3,
+                    'Total Kunjungan',
+                    amount(visits.value.ringkasan.total_kunjungan),
+                    'Pada periode terpilih'
+                );
+            } else {
+                setCard(3, 'Total Kunjungan', '—', 'Data belum tersedia');
+                errors.push(`Kunjungan: ${visits.reason?.message || 'gagal memuat'}`);
             }
             status.textContent = errors.length
                 ? `Sebagian laporan gagal dimuat. ${errors.join(' | ')}. Pilih periode untuk mencoba lagi.`
