@@ -764,13 +764,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (status === 'rejected') {
                     const url = waRejectLink(card, reason);
+
                     if (wa) {
                         wa.location.href = url;
                     } else {
+                        await reloadRsvAfterSave();
                         location.assign(url);
                         return;
                     }
                 }
+
                 await reloadRsvAfterSave();
             } catch (error) {
                 if (wa) wa.close();
