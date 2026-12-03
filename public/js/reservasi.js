@@ -72,7 +72,13 @@ document.addEventListener('DOMContentLoaded', () => {
             placeInput.value = '';
             form.querySelectorAll('.room-choice-button').forEach(option => option.setAttribute('aria-pressed', 'false'));
             showMessage('Reservasi berhasil dicatat. Silakan lanjutkan konfirmasi melalui WhatsApp.', true);
-            location.assign(`https://wa.me/6287865169799?text=${encodeURIComponent(whatsappText)}`);
+            const target = form.dataset.whatsapp;
+            if (/^628[0-9]{8,11}$/.test(target || '')) {
+                location.assign(`https://wa.me/${target}?text=${encodeURIComponent(whatsappText)}`);
+            } else {
+                redirectingAfterSubmit = false;
+                showMessage('Reservasi berhasil dicatat. Nomor konfirmasi WhatsApp belum tersedia; cek Riwayat Reservasi.', true);
+            }
         } catch (error) {
             const needsLogin = error.status === 401;
             showMessage(error.message, false, needsLogin);

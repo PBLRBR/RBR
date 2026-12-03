@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/_cms.php";
 // Halaman Info Event (PHP + HTML dalam 1 file).
 $pageTitle = 'Info Event | SIMART';
 $events = require __DIR__ . '/_events.php';
@@ -18,7 +19,7 @@ $events = require __DIR__ . '/_events.php';
     <!-- navbar -->
     <header class="navbar">
         <div class="container nav-container">
-            <a class="logo" href="/"><img src="/images/rbr.png" alt="Logo" class="logo-image"><span class="logo-text">Rumah Budaya Ratna</span></a>
+            <a class="logo" href="/"><img src="<?= esc(cmsImage('logo')) ?>" alt="Logo" class="logo-image"><span class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>
             <nav class="nav-menu">
                 <a href="/">Beranda</a>
                 <a href="/tentang.php">Tentang</a>

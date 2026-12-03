@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/_cms.php";
 require_once __DIR__ . '/_data.php';
 $pageTitle = 'Katalog Buku | SIMART';
 $rows = db()->query('SELECT id_buku, judul, penulis, bisa_dijual, harga, stok, deskripsi, foto_sampul, COALESCE(nama_kategori, \'Tanpa Kategori\') AS nama_kategori FROM v_katalog_buku ORDER BY id_buku DESC')->fetchAll(PDO::FETCH_ASSOC);
@@ -23,7 +24,7 @@ $categories = array_unique(array_column($books, 2));
     <!-- navbar -->
     <header class="navbar">
         <div class="container nav-container">
-            <a class="logo" href="/"><img src="/images/rbr.png" alt="Logo" class="logo-image"><span class="logo-text">Rumah Budaya Ratna</span></a>
+            <a class="logo" href="/"><img src="<?= esc(cmsImage('logo')) ?>" alt="Logo" class="logo-image"><span class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>
             <nav class="nav-menu">
                 <a href="/">Beranda</a>
                 <a href="/tentang.php">Tentang</a>
@@ -37,8 +38,8 @@ $categories = array_unique(array_column($books, 2));
     </header>
 
     <main class="container page-content">
-        <h2>Katalog Buku</h2>
-        <p class="subtitle">Jelajahi buku koleksi dan buku yang tersedia untuk dibeli langsung di kasir.</p>
+        <h2><?= cmsText('katalog_intro') ?></h2>
+        <p class="subtitle"><?= cmsText('katalog_intro', 'deskripsi') ?></p>
 
         <!-- pencarian & filter kategori -->
         <div class="filter-panel">

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/_cms.php";
 require_once __DIR__ . '/_data.php';
 startAppSession();
 $events = require __DIR__ . '/_events.php';
@@ -23,8 +24,8 @@ if (!$event)
 <body>
     <header class="navbar">
         <div class="container nav-container">
-            <a class="logo" href="/"><img src="/images/rbr.png" alt="Logo" class="logo-image"><span
-                    class="logo-text">Rumah Budaya Ratna</span></a>
+            <a class="logo" href="/"><img src="<?= esc(cmsImage('logo')) ?>" alt="Logo" class="logo-image"><span
+                    class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>
             <nav class="nav-menu">
                 <a href="/">Beranda</a>
                 <a href="/tentang.php">Tentang</a>

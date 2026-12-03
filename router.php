@@ -6,7 +6,7 @@ if ($path === '/api/index.php') {
     return false;
 }
 // Hanya endpoint PHP di grup yang dikenal boleh diakses melalui /api.
-if (preg_match('~^/api/(auth|buku|karya|kategori|kunjungan|laporan|pengunjung|reservasi|tempat|transaksi)/([a-z_]+\.php)$~', $path, $m)) {
+if (preg_match('~^/api/(auth|buku|karya|kategori|kunjungan|laporan|pengunjung|reservasi|tempat|transaksi|cms)/([a-z_]+\.php)$~', $path, $m)) {
     $file = __DIR__ . '/backend/api/' . $m[1] . '/' . $m[2];
     if (!is_file($file)) {
         http_response_code(404);

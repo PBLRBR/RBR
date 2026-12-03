@@ -1,13 +1,10 @@
 <?php
+require_once __DIR__ . "/_cms.php";
 // Halaman Tentang Kami (PHP + HTML dalam 1 file).
 $pageTitle = 'Tentang Kami | SIMART';
 
-// kartu nilai yang dirawat
-$values = [
-    ['01', 'Literasi', 'Menghubungkan pembaca dengan buku, gagasan, dan percakapan yang membuka wawasan.'],
-    ['02', 'Seni & budaya', 'Memberi panggung bagi ekspresi, tradisi, dan karya komunitas lokal.'],
-    ['03', 'Ruang bersama', 'Menyediakan tempat hangat untuk belajar, berkolaborasi, dan saling mengenal.'],
-];
+// Tiga kartu nilai menggunakan slot CMS yang tetap.
+$values = ['about_nilai_1','about_nilai_2','about_nilai_3'];
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -24,7 +21,7 @@ $values = [
     <!-- navbar -->
     <header class="navbar">
         <div class="container nav-container">
-            <a class="logo" href="/"><img src="/images/rbr.png" alt="Logo" class="logo-image"><span class="logo-text">Rumah Budaya Ratna</span></a>
+            <a class="logo" href="/"><img src="<?= esc(cmsImage('logo')) ?>" alt="Logo" class="logo-image"><span class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>
             <nav class="nav-menu">
                 <a href="/">Beranda</a>
                 <a class="active" href="/tentang.php">Tentang</a>
@@ -40,22 +37,20 @@ $values = [
     <main class="container page-content">
         <!-- hero -->
         <section class="editorial-hero">
-            <span class="eyebrow">Ruang temu literasi dan kebudayaan</span>
-            <h1>Warisan Ratna Indraswari Ibrahim, ruang hidup bagi sastra dan budaya.</h1>
-            <p>Rumah Budaya Ratna adalah ruang budaya berbasis komunitas yang menghidupkan kembali rumah peninggalan Ratna sebagai tempat aman dan terbuka bagi generasi muda untuk membaca, bertukar gagasan, mengembangkan kreativitas, serta mengenal sastra dan kebudayaan.</p>
+            <span class="eyebrow"><?= cmsText('about_hero', 'subjudul') ?></span>
+            <h1><?= cmsText('about_hero') ?></h1>
+            <p><?= cmsText('about_hero', 'deskripsi') ?></p>
         </section>
 
         <!-- sosok di balik Rumah Budaya Ratna -->
         <section class="tentang-container">
             <div class="tentang-image">
-                <img src="/images/ratna-indraswari-ibrahim.jpg" alt="Ratna Indraswari Ibrahim bersama buku-bukunya" loading="lazy" style="width:100%;height:480px;object-fit:cover;object-position:center 38%;border-radius:16px">
+                <img src="<?= esc(cmsImage('about_bio')) ?>" alt="Ratna Indraswari Ibrahim bersama buku-bukunya" loading="lazy" style="width:100%;height:480px;object-fit:cover;object-position:center 38%;border-radius:16px">
             </div>
             <div class="tentang-content">
-                <span class="sub-title">Sosok di balik layar</span>
-                <h2>Ratna Indraswari <em>Ibrahim</em></h2>
-                <p>Lahir di Malang pada 24 April 1949, Ratna adalah anak keenam dari sebelas bersaudara. Ayahnya, Saleh Ibrahim, seorang penulis dan aktivis berdarah Padang. Ratna pernah berkata bahwa lahir di keluarga itu membuatnya merasa seperti anak ikan yang bertemu dengan air. Ayahnya berpulang pada 1967, saat Ratna baru berusia 18 tahun.</p>
-                <p>Polio menyerangnya pada usia 12 tahun, dan sejak itu ia menjalani hari-hari di atas kursi roda. Dari kursi roda itulah Ratna menulis ratusan cerpen yang dimuat media lokal, nasional, hingga internasional.</p>
-                <p>Ratna juga dikenal sebagai pejuang hak difabel. Ia menolak difabel dipandang sebagai objek untuk dikasihani, dan terus mengingatkan bahwa mereka adalah subjek dan warga negara yang setara. Ratna berpulang di Malang pada 28 Maret 2011.</p>
+                <span class="sub-title"><?= cmsText('about_bio', 'subjudul') ?></span>
+                <h2><?= cmsText('about_bio') ?></h2>
+                <?= cmsParagraphs('about_bio') ?>
             </div>
         </section>
 
@@ -63,16 +58,16 @@ $values = [
         <section style="padding:64px 0">
             <div class="section-header">
                 <div>
-                    <span class="sub-title">Yang kami rawat</span>
-                    <h2>Budaya hidup melalui kebersamaan</h2>
+                    <span class="sub-title"><?= cmsText('about_nilai', 'subjudul') ?></span>
+                    <h2><?= cmsText('about_nilai') ?></h2>
                 </div>
             </div>
             <div class="story-grid">
-                <?php foreach ($values as [$no, $judul, $isi]): ?>
+                <?php foreach ($values as $i => $key): ?>
                 <article class="story-card">
-                    <span class="story-mark"><?= $no ?></span>
-                    <h3><?= htmlspecialchars($judul) ?></h3>
-                    <p><?= htmlspecialchars($isi) ?></p>
+                    <span class="story-mark"><?= sprintf('%02d', $i + 1) ?></span>
+                    <h3><?= cmsText($key) ?></h3>
+                    <p><?= cmsText($key, 'deskripsi') ?></p>
                 </article>
                 <?php endforeach; ?>
             </div>

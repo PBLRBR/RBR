@@ -1,8 +1,9 @@
+<?php require_once __DIR__ . "/_cms.php"; ?>
 <footer class="footer">
     <div class="container footer-container">
         <div class="footer-col brand-col">
             <h3>SIMART</h3>
-            <p>Platform literasi dan reservasi ruang kebudayaan di Rumah Budaya Ratna Malang.</p>
+            <p><?= esc(cmsSetting('deskripsi_footer')) ?></p>
         </div>
         <div class="footer-col">
             <h4>Tautan Cepat</h4>
@@ -15,15 +16,20 @@
         </div>
         <div class="footer-col">
             <h4>Hubungi Kami</h4>
-            <p>Jl. Diponegoro No. 3, Klojen, Kota Malang</p>
-            <p>+62 898-9955-407</p>
+            <p><?= esc(cmsSetting('alamat')) ?></p>
+            <p><?= esc(cmsSetting('whatsapp_kontak')) ?></p>
+            <?php if (cmsSetting('email_kontak') !== ''): ?><p><?= esc(cmsSetting('email_kontak')) ?></p><?php endif; ?>
+            <?php if (cmsSetting('jam_operasional') !== ''): ?><p><?= esc(cmsSetting('jam_operasional')) ?></p><?php endif; ?>
+            <?php if (cmsSetting('instagram') !== ''): ?><p><a href="<?= esc(cmsSetting('instagram')) ?>" target="_blank" rel="noopener noreferrer">Instagram</a></p><?php endif; ?>
         </div>
         <div class="footer-col map-col">
             <h4>Lokasi Kami</h4>
+            <?php if (cmsSetting('maps_embed') !== ''): ?>
             <div class="map-wrapper">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3375.373829808816!2d112.63107834774493!3d-7.970008297222715!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd6290052a77475%3A0xa948270dfe439e48!2sRumah%20Budaya%20Ratna!5e0!3m2!1sen!2sid!4v1790146759693!5m2!1sen!2sid" allowfullscreen loading="lazy" title="Lokasi Rumah Budaya Ratna"></iframe>
+                <iframe src="<?= esc(cmsSetting('maps_embed')) ?>" allowfullscreen loading="lazy" title="Lokasi Rumah Budaya Ratna"></iframe>
             </div>
+            <?php endif; ?>
         </div>
     </div>
-    <div class="footer-bottom"><p>&copy; 2026 SIMART Rumah Budaya Ratna.</p></div>
+    <div class="footer-bottom"><p>&copy; 2026 SIMART <?= esc(cmsSetting('nama_website')) ?>.</p></div>
 </footer>
