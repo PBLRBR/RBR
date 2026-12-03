@@ -9,7 +9,7 @@ $path = $route === null
     ? parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH)
     : (is_string($route) ? '/api/' . $route : null);
 if (!is_string($path) || !preg_match(
-    '~^/api/(auth|buku|karya|kategori|kunjungan|laporan|pengunjung|reservasi|tempat|transaksi)/([a-z_]+\.php)$~',
+    '~^/api/(auth|buku|karya|kategori|kunjungan|laporan|pengunjung|reservasi|tempat|transaksi|cms)/([a-z_]+\.php)$~',
     $path, $matches
 )) {
     http_response_code(404);

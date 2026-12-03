@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const initialTab = location.hash.slice(1);
-    if (['analytics', 'buku', 'pos', 'reservasi', 'kunjungan'].includes(initialTab)) {
+    if (['analytics', 'buku', 'pos', 'reservasi', 'kunjungan', 'cms'].includes(initialTab)) {
         const button = $(`.sidebar-btn[data-tab="${initialTab}"]`);
         if (button) button.click();
     }

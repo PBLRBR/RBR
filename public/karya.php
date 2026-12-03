@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/_cms.php";
 require_once __DIR__ . '/_data.php';
 $pageTitle = 'Karya Bu Ratna | SIMART';
 $stmt = db()->query(
@@ -25,7 +26,7 @@ $works = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <!-- navbar -->
     <header class="navbar">
         <div class="container nav-container">
-            <a class="logo" href="/"><img src="/images/rbr.png" alt="Logo" class="logo-image"><span class="logo-text">Rumah Budaya Ratna</span></a>
+            <a class="logo" href="/"><img src="<?= esc(cmsImage('logo')) ?>" alt="Logo" class="logo-image"><span class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>
             <nav class="nav-menu">
                 <a href="/">Beranda</a>
                 <a href="/tentang.php">Tentang</a>
@@ -41,9 +42,9 @@ $works = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <main class="container page-content">
         <!-- hero -->
         <section class="editorial-hero">
-            <span class="eyebrow">Arsip karya</span>
-            <h1>Menelusuri dunia dalam cerita Ratna.</h1>
-            </p> Arsip dari Karya Ratna. Pilih karya untuk membaca isi lengkapnya.</p>
+            <span class="eyebrow"><?= cmsText('karya_intro', 'subjudul') ?></span>
+            <h1><?= cmsText('karya_intro') ?></h1>
+            <p><?= cmsText('karya_intro', 'deskripsi') ?></p>
         </section>
 
         <!-- daftar karya -->

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/_cms.php";
 require_once __DIR__ . '/_data.php';
 startAppSession();
 $pageTitle = 'Reservasi Ruang | SIMART';
@@ -20,13 +21,7 @@ $bookedDates = array_values(array_unique(array_column($approved, 'tanggal_acara'
 $schedule = [];
 foreach (array_slice($approved, 0, 12) as $r)
     $schedule[] = [$r['nama_tempat'], $r['nama_acara'], substr($r['jam_mulai'], 0, 5) . '–' . substr($r['jam_selesai'], 0, 5) . ' (' . $r['tanggal_acara'] . ')'];
-$rooms = $pdo->query("SELECT id_tempat, nama_tempat, kapasitas FROM tempat WHERE status = 'aktif' ORDER BY nama_tempat")->fetchAll(PDO::FETCH_ASSOC);
-$roomImage = static function (string $name): string {
-    $name = mb_strtolower($name, 'UTF-8');
-    if (str_contains($name, 'anno')) return '/images/ruang-anno.png';
-    if (str_contains($name, 'diskusi')) return '/images/ruang-diskusi.png';
-    return '/images/halaman-rumah.png';
-};
+$rooms = cmsPublicRooms($pdo);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -44,7 +39,7 @@ $roomImage = static function (string $name): string {
     <!-- navbar (tampilan anggota, dummy) -->
     <header class="navbar">
         <div class="container nav-container">
-            <a class="logo" href="/"><img src="/images/rbr.png" alt="Logo" class="logo-image"><span class="logo-text">Rumah Budaya Ratna</span></a>
+            <a class="logo" href="/"><img src="<?= esc(cmsImage('logo')) ?>" alt="Logo" class="logo-image"><span class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>
             <nav class="nav-menu">
                 <a href="/">Beranda</a>
                 <a href="/tentang.php">Tentang</a>
@@ -58,8 +53,8 @@ $roomImage = static function (string $name): string {
     </header>
 
     <main class="container page-content">
-        <h2>Jadwal &amp; Formulir Reservasi Ruang</h2>
-        <p class="subtitle">Periksa ketersediaan jadwal pada kalender sebelum mengisi form pengajuan reservasi.</p>
+        <h2><?= cmsText('reservasi_intro') ?></h2>
+        <p class="subtitle"><?= cmsText('reservasi_intro', 'deskripsi') ?></p>
 
         <div class="reservation-layout">
             <!-- kolom kiri: kalender & jadwal -->
@@ -97,7 +92,7 @@ $roomImage = static function (string $name): string {
                     <?php if (empty($_SESSION['user'])): ?>
                     <p class="reservation-login-notice" role="note">Pastikan login terlebih dahulu sebelum mengisi formulir reservasi.</p>
                     <?php endif; ?>
-                    <form id="reservation-request-form" data-login-required="<?= empty($_SESSION['user']) ? 'true' : 'false' ?>">
+                    <form id="reservation-request-form" data-whatsapp="<?= esc(preg_replace('/[^0-9]/', '', cmsSetting('whatsapp_reservasi'))) ?>" data-login-required="<?= empty($_SESSION['user']) ? 'true' : 'false' ?>">
                         <div class="reservation-alert-overlay" id="reservation-message" role="alertdialog" aria-modal="true" aria-labelledby="reservation-message-title" hidden>
                             <div class="reservation-alert-box">
                                 <button type="button" class="reservation-alert-close" aria-label="Tutup">&times;</button>
@@ -111,7 +106,7 @@ $roomImage = static function (string $name): string {
                             <label id="reserve-place-label">Pilih Ruangan</label>
                             <input type="hidden" id="reserve-place" value="">
                             <div class="room-choice-list" role="group" aria-labelledby="reserve-place-label" aria-required="true">
-                                <?php foreach ($rooms as $room): $image = $roomImage((string) $room['nama_tempat']); ?>
+                                <?php foreach ($rooms as $room): $image = cmsRoomImage($room); ?>
                                     <div class="room-choice">
                                         <button type="button" class="room-choice-button" data-room-id="<?= (int) $room['id_tempat'] ?>" aria-pressed="false">
                                             <span><?= esc($room['nama_tempat']) ?></span>

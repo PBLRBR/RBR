@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/_cms.php";
 require_once __DIR__ . '/_data.php';
 startAppSession();
 $pageTitle = 'Buku Tamu | SIMART';
@@ -16,7 +17,7 @@ $pageTitle = 'Buku Tamu | SIMART';
 </head>
 <body>
 <header class="navbar"><div class="container nav-container">
-    <a class="logo" href="/"><img src="/images/rbr.png" alt="Logo" class="logo-image"><span class="logo-text">Rumah Budaya Ratna</span></a>
+    <a class="logo" href="/"><img src="<?= esc(cmsImage('logo')) ?>" alt="Logo" class="logo-image"><span class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>
     <nav class="nav-menu"><a href="/">Beranda</a><a href="/tentang.php">Tentang</a><a href="/katalog.php">Katalog Buku</a><a href="/karya.php">Karya Bu Ratna</a><a href="/reservasi.php">Reservasi Ruang</a></nav>
     <?php require __DIR__ . '/_nav-auth.php'; ?>
 </div></header>

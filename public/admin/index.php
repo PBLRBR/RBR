@@ -210,6 +210,7 @@ require_once __DIR__ . '/../_icons.php';
       <link rel="stylesheet" href="/css/dashboard-analytics.css">
       <link rel="stylesheet" href="/css/admin-extras.css">
       <link rel="stylesheet" href="/css/admin-icons.css">
+      <link rel="stylesheet" href="/css/cms-admin.css?v=<?= filemtime(__DIR__ . "/../css/cms-admin.css") ?>">
   </head>
 
   <body class="admin-body" data-session-user="<?= (int) $_SESSION['user']['id_user'] ?>">
@@ -236,6 +237,7 @@ require_once __DIR__ . '/../_icons.php';
                       <span class="btn-label"><?= icon('event') ?>Persetujuan Reservasi</span>
                       <span class="nav-count"><?= $rsvCount['pending'] ?? 0 ?></span>
                   </button>
+                  <button class="sidebar-btn" data-tab="cms"><span class="btn-label"><?= icon('edit') ?>Kelola Website</span></button>
               </nav>
           </aside>
 
@@ -542,6 +544,7 @@ require_once __DIR__ . '/../_icons.php';
                   <p id="rsv-loading" class="subtitle" role="status"></p>
                   <?php require __DIR__ . '/_reservasi-list.php'; ?>
               </section>
+              <?php require __DIR__ . '/_cms-panel.php'; ?>
           </main>
       </div>
 
@@ -682,5 +685,6 @@ require_once __DIR__ . '/../_icons.php';
       <script src="/js/admin.js?v=<?= filemtime(__DIR__ . '/../js/admin.js') ?>"></script>
       <script src="/js/admin-extras.js?v=<?= filemtime(__DIR__ . '/../js/admin-extras.js') ?>"></script>
       <script src="/js/dashboard-analytics.js?v=<?= filemtime(__DIR__ . '/../js/dashboard-analytics.js') ?>" defer></script>
+      <script src="/js/cms-admin.js?v=<?= filemtime(__DIR__ . '/../js/cms-admin.js') ?>" defer></script>
   </body>
   </html>

@@ -1,8 +1,11 @@
 <?php
+require_once __DIR__ . "/_cms.php";
 require_once __DIR__ . '/_data.php';
 startAppSession();
 $pageTitle = 'Rumah Budaya Ratna | SIMART';
-$preview = db()->query('SELECT judul, penulis, bisa_dijual, harga, stok, foto_sampul, COALESCE(nama_kategori, \'Koleksi\') AS kategori FROM v_katalog_buku ORDER BY id_buku DESC LIMIT 4')->fetchAll(PDO::FETCH_ASSOC);
+$pdo = db();
+$rooms = cmsPublicRooms($pdo);
+$preview = $pdo->query('SELECT judul, penulis, bisa_dijual, harga, stok, foto_sampul, COALESCE(nama_kategori, \'Koleksi\') AS kategori FROM v_katalog_buku ORDER BY id_buku DESC LIMIT 4')->fetchAll(PDO::FETCH_ASSOC);
 $books = [];
 foreach ($preview as $b) {
     $books[] = [$b['judul'], $b['penulis'], $b['kategori'], boolPg($b['bisa_dijual']) ? (float)$b['harga'] : 0, (int)($b['stok'] ?? 0), $b['foto_sampul'] ?? null];
@@ -23,7 +26,7 @@ foreach ($preview as $b) {
     <!-- navbar -->
     <header class="navbar">
         <div class="container nav-container">
-            <a class="logo" href="/"><img src="/images/rbr-white.png" alt="Logo" class="logo-image"><span class="logo-text">Rumah Budaya Ratna</span></a>
+            <a class="logo" href="/"><img src="<?= esc(cmsImage('logo_home')) ?>" alt="Logo" class="logo-image"><span class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>
             <nav class="nav-menu">
                 <a class="active" href="/">Beranda</a>
                 <a href="/tentang.php">Tentang</a>
@@ -37,18 +40,18 @@ foreach ($preview as $b) {
     </header>
 
     <!-- hero -->
-    <section class="hero home-hero">
+    <section class="hero home-hero" style="background-image:url('<?= esc(cmsImage('home_hero')) ?>')">
         <div class="container hero-container">
             <div class="hero-content">
-                <h1>Jelajahi Koleksi Buku &amp; Rumah Budaya Ratna</h1>
-                <p>Temukan buku favorit Anda dan reservasi ruang budaya di Rumah Budaya Ratna, pusat literasi dan kebudayaan di Malang.</p>
+                <h1><?= cmsText('home_hero') ?></h1>
+                <p><?= cmsText('home_hero', 'deskripsi') ?></p>
                 <div class="hero-buttons">
                     <a href="/katalog.php" class="btn-primary">Lihat Katalog</a>
                     <a href="/reservasi.php" class="btn-secondary">Cek Jadwal Ruang</a>
                     <a href="/kunjungan.php" class="btn-secondary">Isi Buku Tamu</a>
                 </div>
             </div>
-              <div class="home-hero-bottom"><span>Rumah Ratna Indraswari Ibrahim · Kota Malang</span></div>
+              <div class="home-hero-bottom"><span><?= cmsText('home_hero', 'subjudul') ?></span></div>
         </div>
     </section>
 
@@ -57,15 +60,14 @@ foreach ($preview as $b) {
         <div class="container tentang-container">
             <div class="tentang-image">
                 <div class="profile-frame">
-                    <img src="/images/rumah-budaya-ratna.png" alt="Suasana Rumah Budaya Ratna di kawasan Diponegoro, Malang" loading="lazy">
+                    <img src="<?= esc(cmsImage('home_profil')) ?>" alt="Suasana Rumah Budaya Ratna di kawasan Diponegoro, Malang" loading="lazy">
                 </div>
             </div>
             <div class="tentang-content home-about-content">
-                <span class="sub-title">Ruang literasi dan budaya</span>
-                <h2>Rumah Budaya Ratna</h2>
-                <p>Rumah Budaya Ratna adalah ruang publik berbasis literasi dan budaya di kawasan Diponegoro, Malang. Pengelolaannya dilakukan secara swadaya agar koleksi buku, ruang berkumpul, dan kedai kopi dapat mendukung kegiatan masyarakat.</p>
-                <p>Di sini, pengunjung dapat membaca, berdiskusi, mengerjakan tugas, serta menikmati kegiatan seni seperti bedah karya, pembacaan puisi, teater, musik, dan seni tradisional. Rumah Budaya Ratna menjadi ruang yang terbuka bagi masyarakat untuk belajar, berkarya, dan berinteraksi.</p>
-                <a href="/tentang.php" class="btn-primary">Tentang Rumah Budaya Ratna </span></a>
+                <span class="sub-title"><?= cmsText('home_profil', 'subjudul') ?></span>
+                <h2><?= cmsText('home_profil') ?></h2>
+                <?= cmsParagraphs('home_profil') ?>
+                <a href="/tentang.php" class="btn-primary">Tentang Rumah Budaya Ratna</a>
             </div>
         </div>
     </section>
@@ -75,8 +77,8 @@ foreach ($preview as $b) {
         <div class="container">
             <div class="section-header">
                 <div>
-                    <h2>Katalog Buku</h2>
-                    <p>Pilihan koleksi literasi terbaik di Rumah Budaya Ratna</p>
+                    <h2><?= cmsText('home_katalog') ?></h2>
+                    <p><?= cmsText('home_katalog', 'deskripsi') ?></p>
                 </div>
                 <a href="/katalog.php" class="btn-outline">Lihat Semua Buku &rarr;</a>
             </div>
@@ -107,31 +109,19 @@ foreach ($preview as $b) {
     <section class="ruang-section">
         <div class="container">
             <div class="text-center">
-                <h2>Reservasi Ruang Budaya</h2>
-                <p>Ruangan representatif untuk kegiatan budaya, literasi, diskusi, dan kreatif Anda.</p>
+                <h2><?= cmsText('home_ruangan') ?></h2>
+                <p><?= cmsText('home_ruangan', 'deskripsi') ?></p>
             </div>
             <div class="ruang-grid-two ruang-grid-rooms">
+                <?php foreach ($rooms as $room): ?>
                 <div class="ruang-card">
-                    <div class="ruang-image"><img src="/images/halaman-rumah.png" alt="Halaman Rumah Budaya Ratna" loading="lazy"><span>Halaman Rumah</span></div>
+                    <div class="ruang-image"><img src="<?= esc(cmsRoomImage($room)) ?>" alt="Foto <?= esc($room['nama_tempat']) ?>" loading="lazy" onerror="this.onerror=null;this.src='/images/book-placeholder.svg'"><span><?= esc($room['nama_tempat']) ?></span></div>
                     <div class="ruang-info">
-                        <span class="capacity-tag">👥 50 Orang</span>
-                        <p>Area terbuka beratap joglo, ideal untuk pertunjukan seni, pameran, dan lokakarya.</p>
+                        <span class="capacity-tag">👥 <?= (int)$room['kapasitas'] ?> Orang</span>
+                        <p><?= esc($room['deskripsi'] ?? '') ?></p>
                     </div>
                 </div>
-                <div class="ruang-card">
-                    <div class="ruang-image"><img src="/images/ruang-anno.png" alt="Suasana kegiatan di Rumah Anno" loading="lazy"><span>Rumah Anno</span></div>
-                    <div class="ruang-info">
-                        <span class="capacity-tag">👥 10-40 Orang</span>
-                        <p>Ruang dalam yang nyaman untuk kegiatan literasi, pertemuan, dan acara komunitas.</p>
-                    </div>
-                </div>
-                <div class="ruang-card">
-                    <div class="ruang-image"><img src="/images/ruang-diskusi.png" alt="Suasana ruang diskusi" loading="lazy"><span>Ruang Diskusi</span></div>
-                    <div class="ruang-info">
-                        <span class="capacity-tag">👥 5-10 Orang</span>
-                        <p>Ruang nyaman untuk rapat, belajar bersama, dan diskusi komunitas.</p>
-                    </div>
-                </div>
+                <?php endforeach; ?>
             </div>
             <div class="text-center margin-top-30">
                 <a href="/reservasi.php" class="btn-primary btn-large">Ajukan Reservasi Ruang</a>
