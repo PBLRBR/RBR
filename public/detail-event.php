@@ -1,13 +1,16 @@
 <?php
 require_once __DIR__ . '/_data.php';
+startAppSession();
 $events = require __DIR__ . '/_events.php';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $event = $id === false || $id === null ? null : ($events[$id] ?? null);
 $pageTitle = $event ? $event[2] . ' | Info Event' : 'Event tidak ditemukan | Info Event';
-if (!$event) http_response_code(404);
+if (!$event)
+    http_response_code(404);
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <link rel="icon" type="image/png" href="/images/rbr.png">
     <meta charset="UTF-8">
@@ -16,10 +19,12 @@ if (!$event) http_response_code(404);
     <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
 </head>
+
 <body>
     <header class="navbar">
         <div class="container nav-container">
-            <a class="logo" href="/"><img src="/images/rbr.png" alt="Logo" class="logo-image"><span class="logo-text">Rumah Budaya Ratna</span></a>
+            <a class="logo" href="/"><img src="/images/rbr.png" alt="Logo" class="logo-image"><span
+                    class="logo-text">Rumah Budaya Ratna</span></a>
             <nav class="nav-menu">
                 <a href="/">Beranda</a>
                 <a href="/tentang.php">Tentang</a>
@@ -33,7 +38,8 @@ if (!$event) http_response_code(404);
     </header>
     <main class="container page-content">
         <a href="/infoevent.php" class="book-back-link">← <span>Kembali ke info event</span></a>
-        <?php if ($event): [$ikon, $kategori, $judul, $jadwal, $isi] = $event; ?>
+        <?php if ($event):
+            [$ikon, $kategori, $judul, $jadwal, $isi] = $event; ?>
             <section class="book-detail-layout event-detail-layout">
                 <div class="event-detail-icon" aria-hidden="true"><?= htmlspecialchars($ikon, ENT_QUOTES, 'UTF-8') ?></div>
                 <div class="book-detail-content">
@@ -42,7 +48,11 @@ if (!$event) http_response_code(404);
                     <h1><?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?></h1>
                     <p class="book-author"><?= htmlspecialchars($jadwal, ENT_QUOTES, 'UTF-8') ?></p>
                     <p class="book-description"><?= htmlspecialchars($isi, ENT_QUOTES, 'UTF-8') ?></p>
-                    <div class="book-facts"><div><span>Tempat</span><strong>Rumah Budaya Ratna</strong></div><div><span>Kategori</span><strong><?= htmlspecialchars($kategori, ENT_QUOTES, 'UTF-8') ?></strong></div></div>
+                    <div class="book-facts">
+                        <div><span>Tempat</span><strong>Rumah Budaya Ratna</strong></div>
+                        <div><span>Kategori</span><strong><?= htmlspecialchars($kategori, ENT_QUOTES, 'UTF-8') ?></strong>
+                        </div>
+                    </div>
                 </div>
             </section>
         <?php else: ?>
@@ -54,6 +64,12 @@ if (!$event) http_response_code(404);
         <?php endif; ?>
     </main>
     <?php require __DIR__ . '/_footer.php'; ?>
+    <?php require __DIR__ . '/_auth-modal.php'; ?>
+    <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script>
+    <script src="/js/main.js?v=20261128-auth-modal"></script>
+    <script src="/js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
+    <script src="/js/phone-validation.js"></script>
     <script src="/js/main.js?v=20261128-public-qa"></script>
 </body>
+
 </html>
