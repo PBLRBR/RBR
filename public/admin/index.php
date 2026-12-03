@@ -1,4 +1,4 @@
-  <?php
+<?php
   $rsvStart = hrtime(true);
   require_once __DIR__ . '/../_data.php';
   requireAppUser(true);

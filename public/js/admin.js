@@ -535,9 +535,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // reservasi: filter status, setujui, tolak, edit
-    const rsvList = $('.rsv-list');
+    const rsvList = $('#rsv-results');
     const statusMeta = { pending: ['Menunggu Review', 'badge-warning'], approved: ['Disetujui', 'badge-success'], rejected: ['Ditolak', 'badge-danger'] };
-    const rsvFilter = $('.rsv-filter.active')?.dataset.filter ?? 'pending';
+    let rsvFilter = $('.rsv-filter.active')?.dataset.filter ?? 'pending';
 
     const refreshRsv = () => {
         let shown = 0;
@@ -548,6 +548,158 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         $('#rsv-empty').hidden = shown > 0;
+    };
+
+    const rsvTab = $('#tab-reservasi');
+    const rsvLoading = $('#rsv-loading');
+    const rsvSearchForm = $('#rsv-search-form');
+    let rsvRequest;
+
+    async function loadRsvPage(pageUrl) {
+        rsvRequest?.abort();
+
+        const request = new AbortController();
+        rsvRequest = request;
+
+        const partialUrl = new URL(pageUrl);
+        partialUrl.searchParams.set('rsv_partial', '1');
+        rsvList.setAttribute('aria-busy', 'true');
+        rsvLoading.textContent = 'Memuat reservasi…';
+
+        try {
+            const response = await fetch(partialUrl, { signal: request.signal });
+            if (!response.ok || response.redirected) {
+                throw new Error('Gagal memuat reservasi.');
+            }
+
+            const html = await response.text();
+            if (request.signal.aborted) return;
+
+            const parsed = new DOMParser().parseFromString(html, 'text/html');
+            const results = parsed.getElementById('rsv-results');
+            if (!results) throw new Error('Respons reservasi tidak valid.');
+
+            rsvFilter = pageUrl.searchParams.get('rsv_status') ?? 'pending';
+            rsvSearchForm.elements.namedItem('rsv_status').value = rsvFilter;
+            rsvList.replaceChildren(...results.childNodes);
+
+            for (const status of ['pending', 'approved', 'rejected']) {
+                $(`[data-count="${status}"]`).textContent = results.dataset[status];
+            }
+
+            const navCount = $('.nav-count');
+            navCount.textContent = results.dataset.pending;
+            navCount.hidden = Number(results.dataset.pending) === 0;
+
+            $$('.rsv-filter[data-filter]', rsvTab).forEach(link => {
+                link.classList.toggle('active', link.dataset.filter === rsvFilter);
+            });
+
+            pageUrl.searchParams.set('rsv_page', results.dataset.page);
+            history.replaceState(null, '', pageUrl);
+            refreshRsv();
+            rsvLoading.textContent = '';
+        } catch (error) {
+            if (!request.signal.aborted) {
+                console.error('Gagal memuat daftar reservasi:', error);
+                refreshRsv();
+
+                const pagination = rsvList.querySelector('.rsv-pagination');
+                if (pagination) pagination.hidden = false;
+
+                rsvLoading.textContent =
+                    'Pencarian gagal. Daftar terakhir masih ditampilkan.';
+            }
+        } finally {
+            if (rsvRequest === request) {
+                rsvList.removeAttribute('aria-busy');
+            }
+        }
+    }
+
+    rsvTab.addEventListener('click', event => {
+        const link = event.target.closest(
+            'a.rsv-filter, .rsv-pagination a'
+        );
+
+        if (!link || event.button !== 0 || event.ctrlKey ||
+            event.metaKey || event.shiftKey || event.altKey) return;
+
+        event.preventDefault();
+        clearTimeout(rsvSearchTimer);
+
+        const pageUrl = new URL(link.href);
+        if (link.matches('.rsv-filter')) {
+            pageUrl.searchParams.set(
+                'rsv_q',
+                rsvSearchForm.elements.namedItem('rsv_q').value.trim()
+            );
+        }
+
+        loadRsvPage(pageUrl);
+    });
+
+    const rsvSearchInput = rsvSearchForm.elements.namedItem('rsv_q');
+    let rsvSearchTimer;
+
+    const searchReservations = () => {
+        clearTimeout(rsvSearchTimer);
+
+        const pageUrl = new URL(location.href);
+        pageUrl.searchParams.set('rsv_status', rsvFilter);
+        pageUrl.searchParams.set('rsv_q', rsvSearchInput.value.trim());
+        pageUrl.searchParams.set('rsv_page', '1');
+        pageUrl.hash = 'reservasi';
+
+        return loadRsvPage(pageUrl);
+    };
+
+    rsvSearchInput.addEventListener('input', () => {
+        clearTimeout(rsvSearchTimer);
+        rsvRequest?.abort();
+
+        const keyword = rsvSearchInput.value.trim().toLowerCase();
+
+        rsvList.querySelectorAll('.rsv-card').forEach(card => {
+            const matches = keyword === '' || [
+                card.dataset.agenda,
+                card.dataset.pemohon,
+                card.dataset.ruangan,
+            ].some(value => {
+                const text = (value ?? '').toLowerCase();
+
+                return [...text.matchAll(/[\p{L}\p{N}_]+/gu)]
+                    .some(word => text.startsWith(keyword, word.index));
+            });
+
+            card.hidden = !matches;
+        });
+
+        $('#rsv-empty').hidden = true;
+
+        const pagination = rsvList.querySelector('.rsv-pagination');
+        if (pagination) pagination.hidden = true;
+
+        rsvLoading.textContent = 'Mencari di semua halaman…';
+        rsvSearchTimer = setTimeout(searchReservations, 250);
+    });
+
+    rsvSearchForm.addEventListener('submit', event => {
+        event.preventDefault();
+        searchReservations();
+    });
+
+    const reloadRsvAfterSave = () => {
+        clearTimeout(rsvSearchTimer);
+
+        const pageUrl = new URL(location.href);
+        pageUrl.hash = 'reservasi';
+
+        if ((pageUrl.searchParams.get('rsv_q') ?? '') !== rsvSearchInput.value.trim()) {
+            return searchReservations();
+        }
+
+        return loadRsvPage(pageUrl);
     };
 
     const setStatus = (card, status) => {
@@ -616,10 +768,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         wa.location.href = url;
                     } else {
                         location.assign(url);
+                        return;
                     }
-                } else {
-                    window.location.reload();
                 }
+                await reloadRsvAfterSave();
             } catch (error) {
                 if (wa) wa.close();
                 if (!error.sessionExpired) alert(error.message);
@@ -640,38 +792,39 @@ document.addEventListener('DOMContentLoaded', () => {
     let editingCard = null;
     const submitEdit = async (andApprove = false) => {
         if (editSaveButton.disabled || !editingCard || !rsvForm.reportValidity()) return;
+
         const d = editingCard.dataset;
         const payload = {
-            id_reservasi: Number(d.id), id_tempat: Number(fields.ruangan.value),
+            id_reservasi: Number(d.id),
+            id_tempat: Number(fields.ruangan.value),
             tanggal_acara: fields.tanggal.value,
-            jam_mulai: fields.mulai.value, jam_selesai: fields.selesai.value,
+            jam_mulai: fields.mulai.value,
+            jam_selesai: fields.selesai.value,
             nama_acara: fields.agenda.value.trim(),
             penanggung_jawab: fields.pemohon.value.trim(),
-            kontak_wa: d.wa, deskripsi_acara: d.deskripsi || '', setujui: andApprove
+            kontak_wa: d.wa,
+            deskripsi_acara: d.deskripsi || '',
+            setujui: andApprove,
         };
-        const card = editingCard;
-        let editSaved = false;
+
         editSaveButton.disabled = true;
         editApproveButton.disabled = true;
 
         try {
             await apiRequest('reservasi/edit_reservasi.php', {
                 method: 'PUT',
-                body: payload
+                body: payload,
             });
-            editSaved = true;
-
         } catch (error) {
-            if (error.sessionExpired) return;
-            alert(error.message);
+            if (!error.sessionExpired) alert(error.message);
+            return;
         } finally {
-            if (!editSaved) {
-                editSaveButton.disabled = false;
-                editApproveButton.disabled = false;
-            }
+            editSaveButton.disabled = false;
+            editApproveButton.disabled = false;
         }
 
-        if (editSaved) window.location.reload();
+        closePopup(rsvPopup);
+        await reloadRsvAfterSave();
     };
     rsvList.addEventListener('click', e => {
         const btn = e.target.closest('[data-action]');
@@ -688,7 +841,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }, async () => {
                 try {
                     await updateStatus(card, 'pending');
-                    window.location.reload();
+                    await reloadRsvAfterSave();
                 } catch (error) {
                     if (!error.sessionExpired) alert(error.message);
                 }
