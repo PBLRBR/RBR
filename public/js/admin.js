@@ -866,3 +866,79 @@ document.addEventListener('DOMContentLoaded', () => {
 
     refreshRsv(); // terapkan filter awal (Menunggu Review)
 });
+
+(() => {
+    'use strict';
+
+    const SELECTOR = [
+        '.stat-card',
+        '.simart-analytics-card',
+        '#tab-analytics .admin-card',
+        '.pos-item-card:not(.out-of-stock)',
+    ].join(',');
+
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!canHover.matches || reduceMotion.matches) return;
+
+    let active = null;
+    let frame = 0;
+    let last = null;
+
+    const reset = (el) => {
+        if (!el) return;
+        el.classList.remove('is-tilting');
+        el.style.setProperty('--rx', '0deg');
+        el.style.setProperty('--ry', '0deg');
+        el.style.setProperty('--glare', '0');
+        el.style.setProperty('--sx', '0px');
+        el.style.setProperty('--sy', '6px');
+    };
+
+    const apply = () => {
+        frame = 0;
+        if (!active || !last) return;
+        const rect = active.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const px = Math.min(Math.max((last.x - rect.left) / rect.width, 0), 1);
+        const py = Math.min(Math.max((last.y - rect.top) / rect.height, 0), 1);
+
+        // card besar (tabel lebar) dimiringkan lebih halus supaya tidak mengganggu
+        const big = Math.max(rect.width, rect.height);
+        const max = big > 600 ? 2.5 : big > 380 ? 6 : 14;
+        const scale = big > 600 ? 1.008 : big > 380 ? 1.02 : 1.05;
+
+        const ry = (px - 0.5) * 2 * max;
+        const rx = (0.5 - py) * 2 * max;
+
+        active.classList.add('is-tilting');
+        active.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+        active.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+        active.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        active.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        active.style.setProperty('--glare', '1');
+        active.style.setProperty('--scale', String(scale));
+        // bayangan berlawanan arah dengan kemiringan
+        active.style.setProperty('--sx', (-ry * 1.4).toFixed(1) + 'px');
+        active.style.setProperty('--sy', (rx * 1.4 + 10).toFixed(1) + 'px');
+    };
+
+    document.addEventListener('pointermove', (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        const target = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
+
+        if (target !== active) {
+            reset(active);
+            active = target;
+        }
+        if (!active) return;
+
+        last = { x: e.clientX, y: e.clientY };
+        if (!frame) frame = requestAnimationFrame(apply);
+    }, { passive: true });
+
+    // kursor keluar jendela / tab disembunyikan
+    document.addEventListener('pointerleave', () => { reset(active); active = null; }, true);
+    document.addEventListener('visibilitychange', () => { reset(active); active = null; });
+})();

@@ -430,6 +430,88 @@ body.admin-body {
     font-weight: 600;
 }
 
+
+.stat-card,
+.simart-analytics-card,
+#tab-analytics .admin-card,
+.pos-item-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --mx: 50%;
+    --my: 50%;
+    --glare: 0;
+    --sx: 0px;
+    --sy: 6px;
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale3d(1, 1, 1);
+    transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s ease, border-color .2s;
+}
+
+/* saat kursor bergerak: ikuti kursor tanpa delay */
+.is-tilting {
+    transition: transform .06s linear, box-shadow .2s ease, border-color .2s !important;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale3d(var(--scale, 1.04), var(--scale, 1.04), 1) !important;
+    box-shadow:
+        var(--sx) var(--sy) 24px rgba(43, 38, 35, .22),
+        0 2px 6px rgba(43, 38, 35, .10) !important;
+    z-index: 5;
+}
+
+/* lapisan kilau + foil */
+.stat-card::after,
+.simart-analytics-card::after,
+#tab-analytics .admin-card::after,
+.pos-item-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--glare);
+    transition: opacity .35s ease;
+    background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .25) 28%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(115deg,
+            rgba(255, 0, 128, .0) 20%,
+            rgba(255, 170, 0, .16) 32%,
+            rgba(80, 255, 140, .16) 44%,
+            rgba(0, 190, 255, .18) 56%,
+            rgba(170, 90, 255, .16) 68%,
+            rgba(255, 0, 128, .0) 80%);
+    background-size: 100% 100%, 220% 220%;
+    background-position: 0 0, var(--mx) var(--my);
+    mix-blend-mode: soft-light;
+    transform: translateZ(1px);
+}
+
+/* isi card sedikit "melayang" di atas permukaan */
+.is-tilting > * {
+    transform: translateZ(14px);
+}
+.is-tilting.simart-analytics-card > *,
+#tab-analytics .admin-card.is-tilting > * {
+    transform: translateZ(6px);
+}
+
+.pos-item-card.out-of-stock,
+.pos-item-card.out-of-stock::after {
+    transform: none;
+    --glare: 0;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+    .stat-card,
+    .simart-analytics-card,
+    #tab-analytics .admin-card,
+    .pos-item-card { transform: none; will-change: auto; }
+    .stat-card::after,
+    .simart-analytics-card::after,
+    #tab-analytics .admin-card::after,
+    .pos-item-card::after { display: none; }
+}
+
 .row-time {
     display: grid;
     grid-template-columns: 1fr 1fr;
