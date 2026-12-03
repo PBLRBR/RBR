@@ -16,11 +16,24 @@ document.addEventListener('DOMContentLoaded', () => {
         button.disabled = true;
         try {
             const [identifier, password] = inputs(loginForm).map(input => input.value);
-            const user = await apiRequest('auth/login.php', {method:'POST', body:{identifier,password}});
+            const user = await apiRequest('auth/login.php', { method: 'POST', body: { identifier, password } });
             const params = new URLSearchParams(location.search);
             const requested = params.get('return_to') || params.get('next') || location.pathname + location.search;
-            const memberPages = ['/', '/index.php', '/tentang.php', '/katalog.php', '/detail-buku.php', '/karya.php', '/detail-karya.php', '/kunjungan.php', '/profil.php', '/riwayat.php', '/reservasi.php'];
-            let target = '/';
+            const memberPages = [
+                '/',
+                '/index.php',
+                '/tentang.php',
+                '/katalog.php',
+                '/detail-buku.php',
+                '/karya.php',
+                '/detail-karya.php',
+                '/kunjungan.php',
+                '/profil.php',
+                '/riwayat.php',
+                '/reservasi.php',
+                '/infoevent.php',
+                '/detail-event.php',
+            ]; let target = '/';
             if (requested.startsWith('/') && !requested.startsWith('//')) {
                 try {
                     const url = new URL(requested, location.origin);
@@ -48,9 +61,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const button = registerForm.querySelector('[type="submit"]');
         button.disabled = true;
         try {
-            await apiRequest('auth/register.php',{method:'POST',body:{nama,email,no_hp,password}});
+            await apiRequest('auth/register.php', { method: 'POST', body: { nama, email, no_hp, password } });
             showRegisterWarning('Akun berhasil dibuat. Silakan masuk.', true);
-        } catch(error) {showRegisterWarning(error.message);}
-        finally {button.disabled = false;}
+        } catch (error) { showRegisterWarning(error.message); }
+        finally { button.disabled = false; }
     });
 });
