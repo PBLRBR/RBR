@@ -3,9 +3,10 @@
  * Session dan proteksi CSRF untuk seluruh endpoint /api yang dilewati router.php.
  * Token tidak mengandalkan database dan berlaku juga bagi pengunjung tanpa akun.
  */
-const SIMART_IDLE_TIMEOUT = 3600;
-const SIMART_ADMIN_MAX_SESSION = 43200;
-const SIMART_MEMBER_MAX_SESSION = 86400;
+const SIMART_IDLE_TIMEOUT = 3600;       // Idle anggota: 1 jam
+const SIMART_ADMIN_IDLE_TIMEOUT = 43200; // 12 jam tanpa aktivitas
+const SIMART_ADMIN_MAX_SESSION = 86400;  // 24 jam sejak login
+const SIMART_MEMBER_MAX_SESSION = 86400; // Total sesi anggota: 24 jam
 
 function simartSessionProbe(): bool
 {
@@ -21,18 +22,26 @@ function simartSessionTouch(): void
     }
 }
 
+function simartSessionExpiresAt(int $started, int $last, string $role): int
+{
+    $idle = $role === 'admin' ? SIMART_ADMIN_IDLE_TIMEOUT : SIMART_IDLE_TIMEOUT;
+    $max = $role === 'admin' ? SIMART_ADMIN_MAX_SESSION : SIMART_MEMBER_MAX_SESSION;
+
+    return min($last + $idle, $started + $max);
+}
+
 function simartSessionCheck(): void
 {
-    if (!isset($_SESSION['user'])) return;
+    if (!isset($_SESSION['user']))
+        return;
 
     $now = time();
     // Sesi lama mendapat timestamp saat pertama kali memakai kebijakan baru.
     $started = (int) ($_SESSION['login_at'] ?? $now);
     $last = (int) ($_SESSION['last_activity_at'] ?? $now);
-    $max = ($_SESSION['user']['role'] ?? '') === 'admin'
-        ? SIMART_ADMIN_MAX_SESSION : SIMART_MEMBER_MAX_SESSION;
+    $role = (string) ($_SESSION['user']['role'] ?? '');
 
-    if ($now - $last >= SIMART_IDLE_TIMEOUT || $now - $started >= $max) {
+    if ($now >= simartSessionExpiresAt($started, $last, $role)) {
         // Hapus identitas autentikasi. Token CSRF anonim tetap bisa dipakai.
         unset($_SESSION['user'], $_SESSION['login_at'], $_SESSION['last_activity_at']);
         $_SESSION['session_expired'] = true;
@@ -106,9 +115,11 @@ function csrfRequireValid(): void
     $submitted = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
     $expected = $_SESSION['csrf_token'] ?? null;
 
-    if (!is_string($submitted) || !is_string($expected)
+    if (
+        !is_string($submitted) || !is_string($expected)
         || strlen($submitted) !== 64
-        || !hash_equals($expected, $submitted)) {
+        || !hash_equals($expected, $submitted)
+    ) {
         http_response_code(419);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');
@@ -119,5 +130,6 @@ function csrfRequireValid(): void
         ]);
         exit;
     }
-    if (!simartSessionProbe()) simartSessionTouch();
+    if (!simartSessionProbe())
+        simartSessionTouch();
 }
