@@ -72,14 +72,31 @@
     function expandable(o) {
         const body = $(o.body), btn = $(o.btn), box = $(o.pager), title = $(o.title);
         if (!body || !btn || !box || !title) return;
-        let saved = '', data = [], page = 1, open = false;
+        let saved = body.innerHTML, data = [], page = 1, open = false, revision = 0;
+        const markup = rows => rows.length ? rows.map(o.row).join('') : `<tr><td colspan="${o.cols}">${o.empty}</td></tr>`;
         const draw = () => {
             const pages = Math.max(1, Math.ceil(data.length / 10));
             page = Math.min(page, pages);
-            body.innerHTML = data.length
-                ? data.slice((page - 1) * 10, page * 10).map(o.row).join('')
-                : `<tr><td colspan="${o.cols}">${o.empty}</td></tr>`;
+            body.innerHTML = markup(data.slice((page - 1) * 10, page * 10));
             mountPager(box, page, pages, p => { page = p; draw(); });
+        };
+        const refresh = async () => {
+            const ticket = ++revision;
+            btn.disabled = true;
+            try {
+                const next = await apiRequest(o.endpoint);
+                if (ticket !== revision) return;
+                data = next;
+                saved = markup(data.slice(0, 5));
+                if (open) draw(); else body.innerHTML = saved;
+            } catch (error) {
+                if (!error.sessionExpired && ticket === revision) {
+                    body.innerHTML = `<tr><td colspan="${o.cols}">Data belum dapat diperbarui. Muat ulang halaman.</td></tr>`;
+                    saved = body.innerHTML;
+                    box.replaceChildren();
+                    data = [];
+                }
+            } finally { if (ticket === revision) btn.disabled = false; }
         };
         btn.addEventListener('click', async () => {
             if (open) {
@@ -90,21 +107,70 @@
                 open = false;
                 return;
             }
-            btn.disabled = true;
-            try {
-                data = await apiRequest(o.endpoint);
-                saved = body.innerHTML;
-                page = 1;
-                open = true;
-                draw();
-                btn.textContent = o.closeText;
-                title.textContent = o.titleOpen;
-            } catch (error) { alert(error.message); }
-            finally { btn.disabled = false; }
+            page = 1;
+            open = true;
+            btn.textContent = o.closeText;
+            title.textContent = o.titleOpen;
+            await refresh();
         });
+        document.addEventListener('simart:checkout-saved', refresh);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+        const visitBody = $('#visit-admin-list');
+        if (visitBody) {
+            let page = 1, busy = false;
+            const date = $('#visit-admin-date'), status = $('#visit-admin-status');
+            const prev = $('#visit-admin-prev'), next = $('#visit-admin-next'), load = $('#visit-admin-load');
+            async function getVisits(target) {
+                if (busy) return;
+                busy = true; prev.disabled = next.disabled = load.disabled = true;
+                status.textContent = 'Memuat…';
+                try {
+                    const query = new URLSearchParams({halaman: String(target), limit: '20'});
+                    if (date.value) query.set('tanggal', date.value);
+                    // Fetch one extra page flag from the existing API envelope.
+                    const response = await fetch(apiUrl('kunjungan/buku_tamu.php?' + query), {credentials:'same-origin', cache:'no-store', headers: pageUserId ? {'X-SIMART-User':pageUserId} : {}});
+                    if (handleSessionUnauthorized(response.status, 'kunjungan/buku_tamu.php')) return;
+                    const result = await response.json();
+                    if (!response.ok || !result.success) throw new Error(result.message || 'Gagal memuat buku tamu.');
+                    visitBody.replaceChildren();
+                    for (const row of result.data) {
+                        const tr = document.createElement('tr');
+                        for (const key of ['tanggal_kunjungan','jam_masuk','nama_pengunjung','no_hp','jenis_pengunjung','keperluan']) {
+                            const td = document.createElement('td'); td.textContent = row[key] ?? '-'; tr.append(td);
+                        }
+                        visitBody.append(tr);
+                    }
+                    page = target; status.textContent = `Halaman ${page} · ${result.data.length} kunjungan`;
+                    prev.disabled = page <= 1; next.disabled = !result.paginasi.ada_berikutnya;
+                } catch (error) { visitBody.replaceChildren(); status.textContent = error.message; }
+                finally { busy = false; load.disabled = false; }
+            }
+            load.addEventListener('click', () => getVisits(1));
+            prev.addEventListener('click', () => getVisits(page - 1));
+            next.addEventListener('click', () => getVisits(page + 1));
+            document.querySelector('[data-tab="kunjungan"]')?.addEventListener('click', () => getVisits(1));
+            if (location.hash === '#kunjungan') getVisits(1);
+        }
+        const exportButton = $('#btn-export-excel');
+        exportButton?.addEventListener('click', async () => {
+            if (exportButton.disabled) return;
+            exportButton.disabled = true;
+            try {
+                const rows = await apiRequest('transaksi/transaksi.php');
+                const cell = value => {
+                    let text = String(value ?? '');
+                    if (/^[\s]*[=+@-]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
+                    return '"' + text.replace(/"/g, '""') + '"';
+                };
+                const csv = [['Invoice','Tanggal','Jumlah buku','Total bayar','Metode'], ...rows.map(row => [row.kode_invoice,row.tanggal_transaksi,row.jumlah_item,row.total_bayar,row.metode_transaksi])].map(row => row.map(cell).join(',')).join('\r\n');
+                const url = URL.createObjectURL(new Blob(['\uFEFF',csv], {type:'text/csv;charset=utf-8'}));
+                const a = document.createElement('a'); a.href = url; a.download = 'SIMART-penjualan-semua-periode.csv'; a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (error) { if (!error.sessionExpired) alert(error.message); }
+            finally { exportButton.disabled = false; }
+        });
         // Master Buku: 10 per halaman
         const bookList = $('#admin-book-list');
         if (bookList) {

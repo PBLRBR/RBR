@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const initialTab = location.hash.slice(1);
-    if (['analytics', 'buku', 'pos', 'reservasi'].includes(initialTab)) {
+    if (['analytics', 'buku', 'pos', 'reservasi', 'kunjungan'].includes(initialTab)) {
         const button = $(`.sidebar-btn[data-tab="${initialTab}"]`);
         if (button) button.click();
     }
@@ -76,6 +76,15 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // master buku: cari, tambah, edit, hapus
+    $$('[data-restore-book]').forEach(button => button.addEventListener('click', async () => {
+        if (button.disabled || !confirm('Aktifkan kembali buku ini? Pastikan bukan duplikat dan stok tersimpan sesuai stok fisik.')) return;
+        button.disabled = true;
+        try {
+            await apiRequest('buku/pulihkan_buku.php', {method:'PATCH', body:{id_buku:Number(button.dataset.restoreBook)}});
+            reloadTab('buku');
+        } catch (error) { if (!error.sessionExpired) alert(error.message); }
+        finally { button.disabled = false; }
+    }));
     const bookList = $('#admin-book-list');
     const bookPopup = $('#book-popup');
     const bookForm = $('#form-add-book');
@@ -192,9 +201,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? Number(editingBook.dataset.stok)
                         : null;
                 }
-                await apiRequest(editingBook ? 'buku/edit_buku.php' : 'buku/tambah_buku.php', {
-                    method: editingBook ? 'PUT' : 'POST', body
-                });
+                try {
+                    await apiRequest(editingBook ? 'buku/edit_buku.php' : 'buku/tambah_buku.php', {method: editingBook ? 'PUT' : 'POST', body});
+                } catch (error) {
+                    if (editingBook || error.code !== 'DUPLICATE_BOOK' || !confirm(error.message + '\nTetap tambahkan sebagai entri berbeda?')) throw error;
+                    await apiRequest('buku/tambah_buku.php', {method:'POST', body:{...body, allow_duplicate:true}});
+                }
                 reloadTab('buku');
             } catch (error) { if (!error.sessionExpired) alert(error.message); }
             finally { button.disabled = false; }
@@ -210,7 +222,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Detail transaksi memakai id_transaksi, bukan kode invoice.
     const transactionPopup = $('#transaction-popup');
+    const resolveButton = $('#btn-resolve-checkout');
+    const conflictNote = $('#checkout-conflict-note');
+    let conflictingCheckoutId = null;
     const showTransactionDetail = async (id) => {
+        conflictingCheckoutId = null;
+        resolveButton.hidden = conflictNote.hidden = true;
         const transactionId = Number(id);
         if (!Number.isInteger(transactionId) || transactionId < 1) return;
         setLoading(true, 'Memuat detail transaksi…');
@@ -321,6 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $$('.pay-method').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         $('.cash-box').hidden = btn.dataset.method !== 'tunai';
+        $('#qris-instructions').hidden = btn.dataset.method !== 'qris';
     }));
     cashInput.addEventListener('input', () => {
         const n = cashInput.value.replace(/\D/g, '');
@@ -332,6 +350,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // UUID baru hanya dipakai ketika isi keranjang, pembeli atau metode berubah.
     const checkoutButton = $('#btn-checkout');
     const checkoutStorageKey = `simart:pos:pending:${checkoutButton.dataset.kasirId}`;
+    resolveButton.addEventListener('click', () => {
+        if (!conflictingCheckoutId || !confirm('Sudah memeriksa invoice? Akhiri checkout tertunda tanpa membuat transaksi baru.')) return;
+        try {
+            const pending = JSON.parse(sessionStorage.getItem(checkoutStorageKey) ?? 'null');
+            if (pending?.id !== conflictingCheckoutId) return alert('Checkout tertunda sudah berubah. Muat ulang POS.');
+            sessionStorage.removeItem(checkoutStorageKey);
+            reloadTab('pos');
+        } catch { alert('Gagal menghapus status checkout tertunda. Periksa kembali invoice.'); }
+    });
     const updateCheckoutButton = () => {
         const hasPendingCheckout = sessionStorage.getItem(checkoutStorageKey) !== null;
         checkoutButton.textContent = hasPendingCheckout
@@ -392,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const pesan = method === 'qris'
-                ? `Pastikan pembayaran QRIS sudah diterima. Simpan transaksi ${rupiah(cartTotal())}?`
+                ? `Pastikan pembeli memindai QRIS di lokasi dan kasir telah memeriksa bukti pembayaran serta nominal yang diterima. Simpan transaksi ${rupiah(cartTotal())}?`
                 : `Simpan transaksi tunai sebesar ${rupiah(cartTotal())}?`;
 
             if (!confirm(pesan)) return;
@@ -417,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const method = payload.metode_transaksi;
+        let savedInvoice = null;
         button.disabled = true;
 
         try {
@@ -425,6 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 method: 'POST',
                 body: { ...payload, idempotency_key: checkoutId },
             });
+            savedInvoice = result.transaksi.kode_invoice;
             // Hanya setelah respons sukses, UUID ini dianggap selesai.
             sessionStorage.removeItem(checkoutStorageKey);
             // Data sudah di-commit pada backend. Perbarui stok DOM dan keranjang langsung.
@@ -464,46 +492,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
             cart.clear(); cashInput.value = ''; $('#buyer-name').value = ''; renderCart();
-            const tbody = $('#recent-transactions');
-            tbody.querySelectorAll('tr').forEach(tr => {
-                if (tr.querySelector('td[colspan="5"]')) tr.remove();
-            });
-            const tr = document.createElement('tr');
-            tr.innerHTML = `<td><button type="button" class="btn-sm btn-secondary btn-view-transaction" data-id="${Number(result.transaksi.id_transaksi)}">${esc(result.transaksi.kode_invoice)}</button></td>`
-                + `<td>${esc(String(result.transaksi.tanggal_transaksi ?? '').replace(/(\d{2}:\d{2}:\d{2})\.\d+$/, '$1'))}</td><td>${result.items.reduce((n, i) => n + Number(i.jumlah_beli), 0)} buku</td>`
-                + `<td>${rupiah(result.transaksi.total_bayar)}</td><td>${esc(method)}</td>`;
-            const invoiceId = Number(result.transaksi.id_transaksi);
-            const invoiceTime = String(result.transaksi.tanggal_transaksi ?? '');
-
-            tbody.querySelector(`.btn-view-transaction[data-id="${invoiceId}"]`)
-                ?.closest('tr')?.remove();
-
-            tr.dataset.transaksiId = String(invoiceId);
-            tr.dataset.transaksiWaktu = invoiceTime;
-
-            const normalizeTime = value => {
-                const [seconds, fraction = ''] = value.split('.');
-                return `${seconds}.${fraction.padEnd(6, '0')}`;
-            };
-
-            const invoiceOrderTime = normalizeTime(invoiceTime);
-            const olderRow = Array.from(tbody.rows).find(row => {
-                const rowTime = normalizeTime(row.dataset.transaksiWaktu ?? '');
-                const rowId = Number(row.dataset.transaksiId);
-
-                return rowTime < invoiceOrderTime ||
-                    (rowTime === invoiceOrderTime && rowId < invoiceId);
-            });
-
-            tbody.insertBefore(tr, olderRow ?? null);
-            while (tbody.rows.length > 5) {
-                tbody.deleteRow(-1);
-            }
+            document.dispatchEvent(new Event('simart:checkout-saved'));
             // Jika detail gagal dimuat, transaksi tetap sukses. Hindari checkout ulang.
             try { await showTransactionDetail(result.transaksi.id_transaksi); }
             catch (detailError) { if (!detailError.sessionExpired) alert(`Transaksi BERHASIL disimpan (${result.transaksi.kode_invoice}), tetapi detail belum dapat dibuka: ${detailError.message}`); }
         } catch (error) {
             if (error.sessionExpired) return;
+            if (savedInvoice) {
+                alert(`Transaksi ${savedInvoice} sudah tersimpan. Muat ulang POS; jangan ulangi pembayaran.`);
+                reloadTab('pos');
+                return;
+            }
+            if (error.code === 'CHECKOUT_KEY_CONFLICT' && error.data?.id_transaksi) {
+                try {
+                    await showTransactionDetail(error.data.id_transaksi);
+                    conflictingCheckoutId = checkoutId;
+                    resolveButton.hidden = conflictNote.hidden = false;
+                } catch (detailError) { if (!detailError.sessionExpired) alert(detailError.message); }
+                return;
+            }
             if (error.status === 422) {
                 sessionStorage.removeItem(checkoutStorageKey);
                 alert(`${error.message}\nPerbaiki data checkout, lalu coba lagi.`);
@@ -640,7 +647,7 @@ document.addEventListener('DOMContentLoaded', () => {
             jam_mulai: fields.mulai.value, jam_selesai: fields.selesai.value,
             nama_acara: fields.agenda.value.trim(),
             penanggung_jawab: fields.pemohon.value.trim(),
-            kontak_wa: d.wa, deskripsi_acara: d.deskripsi || ''
+            kontak_wa: d.wa, deskripsi_acara: d.deskripsi || '', setujui: andApprove
         };
         const card = editingCard;
         let editSaved = false;
@@ -654,12 +661,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             editSaved = true;
 
-            if (andApprove) await updateStatus(card, 'approved');
         } catch (error) {
             if (error.sessionExpired) return;
-            alert(editSaved
-                ? `Perubahan tersimpan, tetapi persetujuan belum terkonfirmasi. ${error.message}`
-                : error.message);
+            alert(error.message);
         } finally {
             if (!editSaved) {
                 editSaveButton.disabled = false;

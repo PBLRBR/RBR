@@ -85,8 +85,8 @@ foreach ($preview as $b) {
                 <div class="book-card">
                     <div class="book-cover<?= $fotoSampul ? ' has-image' : '' ?>">
                         <?php if ($fotoSampul): ?>
-                            <img src="<?= htmlspecialchars($fotoSampul, ENT_QUOTES, 'UTF-8') ?>" alt="Sampul buku <?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
-                        <?php else: ?><span>Cover Buku</span><?php endif; ?>
+                            <img onerror="this.onerror=null;this.src='/images/book-placeholder.svg'" src="<?= htmlspecialchars($fotoSampul, ENT_QUOTES, 'UTF-8') ?>" alt="Sampul buku <?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                        <?php else: ?><span>Sampul belum tersedia</span><?php endif; ?>
                     </div>
                     <div class="book-info">
                         <span class="category-badge"><?= esc($kategori) ?></span>
@@ -143,9 +143,9 @@ foreach ($preview as $b) {
 
     <?php require __DIR__ . '/_auth-modal.php'; ?>
 
-    <script src="/js/api.js"></script>
+    <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script>
     <script src="/js/main.js?v=20261128-auth-modal"></script>
-    <script src="/js/login.js"></script>
+    <script src="/js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
     <script src="/js/phone-validation.js"></script>
 </body>
 </html>

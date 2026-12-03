@@ -29,8 +29,8 @@ $pageTitle = 'Lupa Password | SIMART';
         <p class="margin-top-30"><a href="/?auth=login">Kembali ke halaman masuk</a></p>
     </main>
     <?php require __DIR__ . '/_footer.php'; ?>
-    <script src="/js/api.js"></script>
+    <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script>
     <script src="/js/main.js?v=20261128-public-qa"></script>
-    <script src="/js/password.js"></script>
+    <script src="/js/password.js?v=<?= filemtime(__DIR__ . '/js/password.js') ?>"></script>
 </body>
 </html>

@@ -87,6 +87,16 @@ function csrfToken(): string
 
 function csrfRequireValid(): void
 {
+    // Optional stale-page guard; not a replacement for authentication/authorization.
+    csrfStartSession();
+    $pageUser = $_SERVER['HTTP_X_SIMART_USER'] ?? null;
+    if ($pageUser !== null && (!is_string($pageUser) || $pageUser !== (string) ($_SESSION['user']['id_user'] ?? ''))) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['success' => false, 'message' => 'Sesi atau akun telah berubah. Silakan masuk kembali.', 'code' => 'SESSION_CHANGED']);
+        exit;
+    }
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     if (!in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
         return;

@@ -96,6 +96,25 @@ try {
 
     $pdo = require __DIR__ . '/../../config/database.php';
 
+    $allowDuplicate = $input['allow_duplicate'] ?? false;
+    if (!is_bool($allowDuplicate)) throw new InvalidArgumentException('Konfirmasi duplikat tidak valid.');
+    $pdo->beginTransaction();
+    $pdo->exec('LOCK TABLE buku IN SHARE ROW EXCLUSIVE MODE');
+    $candidate = $pdo->prepare("SELECT id_buku FROM buku WHERE active = TRUE
+        AND lower(btrim(judul)) = lower(btrim(:judul))
+        AND lower(btrim(penulis)) = lower(btrim(:penulis))
+        AND lower(btrim(COALESCE(penerbit, ''))) = lower(btrim(:penerbit))
+        AND tahun_terbit IS NOT DISTINCT FROM CAST(:tahun AS integer)
+        AND kondisi IS NOT DISTINCT FROM CAST(:kondisi AS varchar)
+        AND bisa_dijual = CAST(:jual AS boolean) LIMIT 1");
+    $candidate->execute(['judul' => $judul, 'penulis' => $penulis, 'penerbit' => $penerbit,
+        'tahun' => $tahunTerbit, 'kondisi' => $kondisi, 'jual' => $bisaDijual ? 'true' : 'false']);
+    if ($candidate->fetchColumn() !== false && !$allowDuplicate) {
+        $pdo->rollBack();
+        http_response_code(409);
+        echo json_encode(['success' => false, 'code' => 'DUPLICATE_BOOK', 'message' => 'Ada buku aktif dengan identitas serupa. Perbarui stok buku lama atau konfirmasi bila buku ini memang berbeda.']);
+        exit;
+    }
     $stmt = $pdo->prepare(
         'INSERT INTO buku (
             id_kategori,
@@ -141,15 +160,18 @@ try {
         'foto_sampul' => $fotoSampul !== '' ? $fotoSampul : null
     ]);
 
+    $created = $stmt->fetch(PDO::FETCH_ASSOC);
+    $pdo->commit();
     http_response_code(201);
 
     echo json_encode([
         'success' => true,
         'message' => 'Buku berhasil ditambahkan.',
-        'data' => $stmt->fetch(PDO::FETCH_ASSOC)
+        'data' => $created
     ]);
 
 } catch (InvalidArgumentException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     http_response_code(400);
 
     echo json_encode([
@@ -158,6 +180,7 @@ try {
     ]);
 
 } catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     if ((string) $e->getCode() === '23503') {
         http_response_code(404);
         echo json_encode([
@@ -175,6 +198,7 @@ try {
     ]);
 
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     error_log($e->getMessage());
     http_response_code(500);
 

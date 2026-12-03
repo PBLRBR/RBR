@@ -25,9 +25,13 @@ $pageTitle = 'Buku Tamu | SIMART';
         <span class="sub-title">Kunjungan langsung</span>
         <h1>Form Buku Tamu</h1>
         <p class="subtitle">Isi saat datang ke Rumah Budaya Ratna. Form ini <strong>bukan reservasi ruang</strong>, dan tidak memerlukan akun.</p>
-        <form id="visit-form">
+        <form id="visit-form" data-member-id="<?= ($_SESSION['user']['role'] ?? '') === 'member' ? (int) $_SESSION['user']['id_user'] : 0 ?>">
+            <?php if (($_SESSION['user']['role'] ?? '') === 'member'): ?>
+                <label style="display:block;margin-bottom:12px"><input type="checkbox" id="visit-as-member" checked> Catat kunjungan saya sebagai member (<?= esc($_SESSION['user']['nama']) ?>)</label>
+                <p class="subtitle">Hapus centang bila mengisi untuk pengunjung lain.</p>
+            <?php endif; ?>
             <div class="form-group"><label for="visit-name">Nama Pengunjung</label><input id="visit-name" type="text" maxlength="100" required autocomplete="name"></div>
-            <div class="form-group"><label for="visit-phone">Nomor WhatsApp</label><input id="visit-phone" data-simart-phone type="tel" maxlength="20" pattern="(?:08[1-9][0-9]{7,10}|(?:\+?62)8[1-9][0-9]{7,10})" title="Contoh 081234567890 atau +6281234567890" placeholder="081234567890" required></div>
+            <div class="form-group"><label for="visit-phone">Nomor WhatsApp</label><input id="visit-phone" data-simart-phone type="tel" maxlength="20" title="Contoh 081234567890 atau +6281234567890" placeholder="081234567890" required></div>
             <div class="form-group"><label for="visit-purpose">Tujuan Kunjungan</label>
                 <select id="visit-purpose" required><option value="">Pilih tujuan</option><option value="Membaca buku">Membaca buku</option><option value="Mengikuti kegiatan">Mengikuti kegiatan</option><option value="Berkunjung ke toko buku">Berkunjung ke toko buku</option><option value="Mengunjungi Rumah Budaya Ratna">Kunjungan umum</option><option value="Diskusi atau komunitas">Diskusi atau komunitas</option></select>
             </div>
@@ -39,6 +43,6 @@ $pageTitle = 'Buku Tamu | SIMART';
 </main>
 <?php require __DIR__ . '/_footer.php'; ?>
     <?php require __DIR__ . '/_auth-modal.php'; ?>
-<script src="/js/api.js"></script><script src="/js/main.js?v=20261128-auth-modal"></script><script src="/js/kunjungan.js"></script><script src="/js/phone-validation.js"></script>
-    <script src="/js/login.js"></script>
+<script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script><script src="/js/main.js?v=20261128-auth-modal"></script><script src="/js/kunjungan.js?v=<?= filemtime(__DIR__ . '/js/kunjungan.js') ?>"></script><script src="/js/phone-validation.js"></script>
+    <script src="/js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
 </body></html>

@@ -20,7 +20,7 @@ if (!$id || $id < 1) {
 }
 try {
     $pdo = require __DIR__ . '/../../config/database.php';
-    $stmt = $pdo->prepare('SELECT t.*, u.nama AS nama_kasir FROM transaksi_penjualan t JOIN users u ON u.id_user=t.id_user WHERE t.id_transaksi=:id');
+    $stmt = $pdo->prepare('SELECT t.id_transaksi,t.kode_invoice,t.tanggal_transaksi,t.nama_pembeli,t.metode_transaksi,t.total_bayar,u.nama AS nama_kasir FROM transaksi_penjualan t JOIN users u ON u.id_user=t.id_user WHERE t.id_transaksi=:id');
     $stmt->execute(['id' => $id]);
     $transaction = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$transaction) {
@@ -28,7 +28,7 @@ try {
         echo json_encode(['success' => false, 'message' => 'Transaksi tidak ditemukan.']);
         exit;
     }
-    $stmt = $pdo->prepare('SELECT d.id_buku,b.judul,d.jumlah_beli,d.subtotal FROM detail_transaksi_penjualan d JOIN buku b ON b.id_buku=d.id_buku WHERE d.id_transaksi=:id ORDER BY d.id_detail');
+    $stmt = $pdo->prepare('SELECT d.id_buku,COALESCE(d.judul_buku_snapshot,b.judul) AS judul,d.jumlah_beli,d.subtotal FROM detail_transaksi_penjualan d JOIN buku b ON b.id_buku=d.id_buku WHERE d.id_transaksi=:id ORDER BY d.id_detail');
     $stmt->execute(['id' => $id]);
     echo json_encode(['success' => true, 'data' => ['transaksi' => $transaction, 'detail' => $stmt->fetchAll(PDO::FETCH_ASSOC)]]);
 } catch (Throwable $e) {

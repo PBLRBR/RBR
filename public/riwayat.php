@@ -64,7 +64,7 @@ $badges = ['disetujui' => 'badge-success', 'ditolak' => 'badge-danger', 'menungg
 
     <!-- footer -->
     <?php require __DIR__ . '/_footer.php'; ?>
-    <script src="/js/api.js"></script>
+    <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script>
     <script src="/js/main.js?v=20261128-public-qa"></script>
 </body>
 </html>

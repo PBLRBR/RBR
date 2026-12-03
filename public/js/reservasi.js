@@ -13,6 +13,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
     let redirectingAfterSubmit = false;
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) { redirectingAfterSubmit = false; form.querySelector('[type="submit"]').disabled = false; }
+    });
     const showMessage = (text, success = false, needsLogin = false) => {
         if (!message) return;
         message.querySelector('.reservation-alert-text').textContent = text;
@@ -51,11 +54,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 deskripsi_acara: document.getElementById('reserve-desc').value.trim()
             };
             if (data.jam_selesai <= data.jam_mulai) throw new Error('Jam selesai harus setelah jam mulai.');
+            const room = form.querySelector('.room-choice-button[aria-pressed="true"] span')?.textContent.trim() || '-';
             const result = await apiRequest('reservasi/tambah_reservasi.php', { method: 'POST', body: data });
-            const room = document.getElementById('reserve-place').selectedOptions[0]?.textContent.trim() || '-';
             const whatsappText = [
                 'Halo Rumah Budaya Ratna, saya baru saja mengajukan reservasi ruang melalui SIMART.',
-                `ID pengajuan: ${result.data?.id_reservasi ?? '-'}`,
+                `ID pengajuan: ${result?.id_reservasi ?? '-'}`,
                 `Ruangan: ${room}`,
                 `Tanggal: ${data.tanggal_acara}`,
                 `Waktu: ${data.jam_mulai}–${data.jam_selesai}`,
@@ -65,6 +68,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 ...(data.deskripsi_acara ? [`Deskripsi: ${data.deskripsi_acara}`] : [])
             ].join('\n');
             redirectingAfterSubmit = true;
+            form.reset();
+            placeInput.value = '';
+            form.querySelectorAll('.room-choice-button').forEach(option => option.setAttribute('aria-pressed', 'false'));
+            showMessage('Reservasi berhasil dicatat. Silakan lanjutkan konfirmasi melalui WhatsApp.', true);
             location.assign(`https://wa.me/6287865169799?text=${encodeURIComponent(whatsappText)}`);
         } catch (error) {
             const needsLogin = error.status === 401;

@@ -42,7 +42,7 @@ if (!$profile) {
 
     <main class="container page-content">
         <h2>Pengaturan Profil</h2>
-        <p class="subtitle">Perbarui nama tampilan dan nomor WhatsApp di halaman ini.</p>
+        <p class="subtitle">Perbarui nama tampilan dan nomor WhatsApp di halaman ini. Jika nomor dihapus, login hanya dapat menggunakan email.</p>
 
         <div class="profile-layout">
             <!-- kartu ringkasan profil -->
@@ -91,7 +91,7 @@ if (!$profile) {
 
     <!-- footer -->
     <?php require __DIR__ . '/_footer.php'; ?>
-    <script src="/js/api.js"></script>
+    <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script>
     <script src="/js/main.js?v=20261128-public-qa"></script>
     <script src="/js/phone-validation.js?v=20261128-public-qa"></script>
 </body>

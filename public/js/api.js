@@ -10,6 +10,8 @@ let csrfTokenPromise = null;
 let sessionExpiredShown = false;
 let hadAuthenticatedPage = false;
 let sessionProbeRunning = false;
+let pageUserId = null;
+let pageRole = null;
 
 function isPrivateSessionPage() {
     return ['/admin', '/admin/', '/admin/index.php', '/profil.php', '/riwayat.php'].includes(location.pathname);
@@ -36,7 +38,7 @@ function showSessionExpired() {
         <p style="font-size:.85rem">Periksa kembali pekerjaan yang belum tersimpan sebelum mengulang pengiriman.</p>
         <button type="button" class="btn-primary">Masuk Kembali</button>`;
     const style = document.createElement('style');
-    style.textContent = `#simart-session-expired{box-sizing:border-box;width:min(90vw,400px);border:0;border-radius:16px;padding:28px;background:#faf7ee;color:#302820;text-align:center;font:inherit;box-shadow:0 12px 45px #0003}#simart-session-expired::backdrop{background:#28231fee}#simart-session-expired h2{font-size:1.4rem;margin:12px 0}#simart-session-expired p{line-height:1.5;margin:12px 0}#simart-session-expired button{width:100%;padding:12px;margin-top:8px;cursor:pointer;border:0;border-radius:8px;background:#b64f30;color:white;font:inherit;font-weight:600} @media print {body:has(#simart-session-expired[open]) > :not(#simart-session-expired){display:none!important}}`;
+    style.textContent = ` #simart-session-expired{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(90vw,400px);border:0;border-radius:16px;padding:28px;background:#faf7ee;color:#302820;text-align:center;font:inherit;box-shadow:0 12px 45px #0003}#simart-session-expired::backdrop{background:#28231fee}#simart-session-expired h2{font-size:1.4rem;margin:12px 0}#simart-session-expired p{line-height:1.5;margin:12px 0}#simart-session-expired button{width:100%;padding:12px;margin-top:8px;cursor:pointer;border:0;border-radius:8px;background:#b64f30;color:white;font:inherit;font-weight:600} @media print {body:has(#simart-session-expired[open]) > :not(#simart-session-expired){display:none!important}}`;
     document.head.append(style);
     document.body.append(dialog);
     dialog.addEventListener('cancel', event => event.preventDefault());
@@ -53,7 +55,7 @@ function handleSessionUnauthorized(status, endpoint) {
 }
 
 async function checkSessionStatus() {
-    if (!hadAuthenticatedPage || !isPrivateSessionPage() || sessionExpiredShown || sessionProbeRunning || document.hidden) return;
+    if (!hadAuthenticatedPage || sessionExpiredShown || sessionProbeRunning || document.hidden) return;
     sessionProbeRunning = true;
     try {
         // Probe pasif: tidak memperpanjang last_activity_at di server.
@@ -61,7 +63,7 @@ async function checkSessionStatus() {
         if (response.status === 401) { showSessionExpired(); return; }
         if (!response.ok) return;
         const result = await response.json();
-        if (result.success && result.data === null) showSessionExpired();
+        if (result.success && (result.data === null || (pageUserId !== null && String(result.data.id_user) !== pageUserId) || (pageRole && result.data.role !== pageRole))) showSessionExpired();
     } catch {
         // Gangguan jaringan bukan bukti sesi berakhir.
     } finally { sessionProbeRunning = false; }
@@ -123,6 +125,7 @@ async function apiRequest(endpoint, options = {}) {
     async function send(retryToken = false) {
         const requestHeaders = {
             ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+            ...(pageUserId !== null && endpoint !== 'auth/login.php' ? {'X-SIMART-User': pageUserId} : {}),
             ...headers
         };
         if (mutatesData) {
@@ -148,6 +151,7 @@ async function apiRequest(endpoint, options = {}) {
             const error = new Error(result.message || 'Terjadi kesalahan.');
             error.status = response.status;
             error.code = result.code;
+            error.data = result.data;
             error.sessionExpired = handleSessionUnauthorized(response.status, endpoint);
             throw error;
         }
@@ -165,6 +169,9 @@ async function apiRequest(endpoint, options = {}) {
 
 document.addEventListener('DOMContentLoaded', () => {
     hadAuthenticatedPage = Boolean(document.querySelector('[data-logout]')) || isPrivateSessionPage();
+    const renderedUser = document.querySelector('[data-session-user]')?.dataset.sessionUser;
+    pageUserId = renderedUser && renderedUser !== '0' ? renderedUser : null;
+    pageRole = location.pathname.startsWith('/admin') ? 'admin' : null;
     if (new URLSearchParams(location.search).get('session') === 'expired' && !hadAuthenticatedPage) {
         showSessionExpired();
     }

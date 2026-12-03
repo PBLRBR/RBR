@@ -134,6 +134,13 @@ try {
 
     // Jika akan disetujui, periksa tempat dan jadwalnya.
     if ($status === 'disetujui') {
+        $start = new DateTimeImmutable($reservasiLama['tanggal_acara'] . ' ' . $reservasiLama['jam_mulai'], new DateTimeZone('Asia/Jakarta'));
+        if ($reservasiLama['status_reservasi'] !== 'disetujui' && $start <= new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'))) {
+            $pdo->rollBack();
+            http_response_code(409);
+            echo json_encode(['success' => false, 'message' => 'Jadwal sudah dimulai atau lewat. Edit jadwal sebelum menyetujui.']);
+            exit;
+        }
         if ($tempat['status'] !== 'aktif') {
             $pdo->rollBack();
             http_response_code(409);

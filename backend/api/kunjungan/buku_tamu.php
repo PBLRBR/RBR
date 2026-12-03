@@ -64,6 +64,7 @@ try {
             bt.jam_masuk,
             bt.keperluan,
             p.id_pengunjung,
+            CASE WHEN p.id_user IS NULL THEN \'Nonmember\' ELSE \'Member\' END AS jenis_pengunjung,
             COALESCE(p.nama_pengunjung, u.nama) AS nama_pengunjung,
             COALESCE(p.no_hp, u.no_hp) AS no_hp
          FROM buku_tamu bt
