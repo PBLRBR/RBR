@@ -37,15 +37,14 @@ if (!is_string($nama) || trim($nama) === '' || strlen(trim($nama)) > 100) {
     exit;
 }
 
-if (!is_string($noHp)) {
-    responsProfil(422, 'Nomor WhatsApp harus berupa teks.');
+if (!is_string($noHp) || trim($noHp) === '') {
+    responsProfil(422, 'Nomor WhatsApp wajib diisi.');
     exit;
 }
 
-$nomorKosong = trim($noHp) === '';
-$nomorBaku = $nomorKosong ? null : normalizeIndonesianMobile($noHp);
+$nomorBaku = normalizeIndonesianMobile($noHp);
 
-if (!$nomorKosong && $nomorBaku === null) {
+if ($nomorBaku === null) {
     responsProfil(422, 'Gunakan nomor seluler Indonesia yang valid, misalnya 081234567890.');
     exit;
 }

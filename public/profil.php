@@ -42,8 +42,10 @@ if (!$profile) {
 
     <main class="container page-content">
         <h2>Pengaturan Profil</h2>
-        <p class="subtitle">Perbarui nama tampilan dan nomor WhatsApp di halaman ini. Jika nomor dihapus, login hanya dapat menggunakan email.</p>
-
+        <p class="subtitle">
+            Perbarui nama tampilan dan nomor WhatsApp di halaman ini.
+            Pastikan nomor WhatsApp aktif karena dapat digunakan untuk login.
+        </p>
         <div class="profile-layout">
             <!-- kartu ringkasan profil -->
             <div class="profile-card text-center">
@@ -75,7 +77,9 @@ if (!$profile) {
                         <div>
                             <label for="profile-phone">Nomor WhatsApp</label>
                             <input id="profile-phone" name="no_hp" type="tel"
-                                data-simart-phone value="<?= esc($profile['no_hp'] ?? '') ?>" maxlength="20">
+                                data-simart-phone
+                                value="<?= esc($profile['no_hp'] ?? '') ?>"
+                                maxlength="20" required>
                         </div>
                     </div>
 
