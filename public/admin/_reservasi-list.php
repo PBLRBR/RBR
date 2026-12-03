@@ -2,6 +2,7 @@
     data-approved="<?= (int) $rsvCount['approved'] ?>" data-rejected="<?= (int) $rsvCount['rejected'] ?>">
     <div class="rsv-list">
         <?php foreach ($reservations as [$pemohon, $agenda, $ruangan, $tanggal, $mulai, $selesai, $peserta, $wa, $diajukan, $status, $bentrok, $idReservasi, $idTempat, $deskripsi]): ?>
+            <?php $waNum = preg_replace('/\D/', '', (string) $wa); if (str_starts_with($waNum, '0')) $waNum = '62' . substr($waNum, 1); ?>
             <article class="rsv-card rsv-<?= $status ?>" data-id="<?= $idReservasi ?>" data-idtempat="<?= $idTempat ?>"
                 data-status="<?= $status ?>" data-pemohon="<?= $h($pemohon) ?>" data-agenda="<?= $h($agenda) ?>"
                 data-ruangan="<?= $h($ruangan) ?>" data-wa="<?= $h($wa) ?>" data-deskripsi="<?= $h($deskripsi) ?>"
@@ -33,15 +34,15 @@
                     </div>
                 </dl>
                 <?php if ($bentrok): ?>
-                    <div class="rsv-warning">⚠️ <strong>Bentrok jadwal:</strong> Ada reservasi disetujui pada ruangan dan tanggal yang sama dengan waktu beririsan. Edit jadwalnya sebelum menyetujui.</div>
+                    <div class="rsv-warning"><?= icon('warning') ?> <strong>Bentrok jadwal:</strong> <?= $h($bentrok) ?> sudah disetujui di ruangan &amp; tanggal yang sama. Edit jadwalnya sebelum menyetujui.</div>
                 <?php endif; ?>
                 <!-- tombol tampil sesuai status kartu (diatur CSS) -->
                 <div class="rsv-actions">
-                    <a class="btn-sm btn-secondary" href="https://wa.me/<?= $h(preg_replace('/^0/', '62', preg_replace('/\D/', '', $wa))) ?>"
-                        target="_blank" rel="noopener">💬 Chat WA</a>
-                    <button class="btn-sm btn-secondary hide-rejected" data-action="edit">✏️ Edit</button>
+                    <a class="btn-sm btn-secondary" href="https://wa.me/<?= $h($waNum) ?>"
+                        target="_blank" rel="noopener"><?= icon('chat') ?> Chat WA</a>
+                    <button class="btn-sm btn-secondary hide-rejected" data-action="edit"><?= icon('edit') ?> Edit</button>
                     <button class="btn-sm btn-danger only-pending" data-action="reject">Tolak</button>
-                    <button class="btn-sm btn-approve only-pending" data-action="approve">✔ Setujui</button>
+                    <button class="btn-sm btn-approve only-pending" data-action="approve"><?= icon('check') ?> Setujui</button>
                     <button class="btn-sm btn-secondary only-approved" data-action="reset">Batalkan Persetujuan</button>
                     <button class="btn-sm btn-secondary only-rejected" data-action="reset">Kembalikan ke Review</button>
                 </div>
