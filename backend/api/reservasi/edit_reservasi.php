@@ -116,6 +116,18 @@ try {
         exit;
     }
 
+    $jadwalBerubah = (int) $reservasiLama['id_tempat'] !== $id_tempat
+        || $reservasiLama['tanggal_acara'] !== $tanggal_acara
+        || substr($reservasiLama['jam_mulai'], 0, 8) !== $jam_mulai
+        || substr($reservasiLama['jam_selesai'], 0, 8) !== $jam_selesai;
+    $start = new DateTimeImmutable($tanggal_acara . ' ' . $jam_mulai, new DateTimeZone('Asia/Jakarta'));
+    if (($jadwalBerubah || ($setujui && $reservasiLama['status_reservasi'] !== 'disetujui')) && $start <= new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'))) {
+        $pdo->rollBack();
+        http_response_code(409);
+        echo json_encode(['success' => false, 'message' => 'Jadwal baru harus berada di masa depan.']);
+        exit;
+    }
+
     // Kecualikan dirinya sendiri; menunggu tidak mengunci slot.
     $stmtBentrok = $pdo->prepare(
         "SELECT 1 FROM reservasi
@@ -178,11 +190,6 @@ try {
         'id' => $id_reservasi
     ]);
     $reservasi = $stmt->fetch(PDO::FETCH_ASSOC);
-    $jadwalBerubah = (int) $reservasiLama['id_tempat'] !== $id_tempat
-        || $reservasiLama['tanggal_acara'] !== $tanggal_acara
-        || $reservasiLama['jam_mulai'] !== $jam_mulai
-        || $reservasiLama['jam_selesai'] !== $jam_selesai;
-
     $reservasi['jumlah_ditolak_otomatis'] = 0;
 
     if ($setujui || ($reservasiLama['status_reservasi'] === 'disetujui' && $jadwalBerubah)) {

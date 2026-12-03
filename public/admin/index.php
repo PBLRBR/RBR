@@ -65,7 +65,11 @@
       hasil AS (
           SELECT r.id_reservasi, r.id_tempat, r.nama_acara, r.penanggung_jawab,
                  r.kontak_wa, r.deskripsi_acara, r.tanggal_acara, r.jam_mulai,
-                 r.jam_selesai, r.status_reservasi, t.nama_tempat
+                 r.jam_selesai, r.status_reservasi, t.nama_tempat,
+                 EXISTS (SELECT 1 FROM reservasi x WHERE x.id_tempat = r.id_tempat
+                   AND x.tanggal_acara = r.tanggal_acara AND x.id_reservasi <> r.id_reservasi
+                   AND x.status_reservasi = 'disetujui' AND x.jam_mulai < r.jam_selesai
+                   AND x.jam_selesai > r.jam_mulai) AS bentrok
           {$from}{$where}
       ),
       jumlah_hasil AS (
@@ -128,7 +132,7 @@
   $metaStatus = ['menunggu'=>'pending','disetujui'=>'approved','ditolak'=>'rejected'];
   $reservations = [];
   foreach ($resRows as $r) {
-      $reservations[] = [$r['penanggung_jawab'],$r['nama_acara'],$r['nama_tempat'],$r['tanggal_acara'],substr($r['jam_mulai'],0,5),substr($r['jam_selesai'],0,5),0,$r['kontak_wa'],'—',$metaStatus[$r['status_reservasi']] ?? 'pending',false,(int)$r['id_reservasi'],(int)$r['id_tempat'],$r['deskripsi_acara'] ?? ''];
+      $reservations[] = [$r['penanggung_jawab'],$r['nama_acara'],$r['nama_tempat'],$r['tanggal_acara'],substr($r['jam_mulai'],0,5),substr($r['jam_selesai'],0,5),0,$r['kontak_wa'],'—',$metaStatus[$r['status_reservasi']] ?? 'pending',boolPg($r['bentrok']),(int)$r['id_reservasi'],(int)$r['id_tempat'],$r['deskripsi_acara'] ?? ''];
   }
   $statusMeta = ['pending'=>['Menunggu Review','badge-warning'],'approved'=>['Disetujui','badge-success'],'rejected'=>['Ditolak','badge-danger']];
 
@@ -151,6 +155,7 @@
       $books[] = [$b['judul'],$b['penulis'],$b['kategori_tampil'],(float)($b['harga'] ?? 0),(int)($b['stok'] ?? 0),$b['kondisi'] ?? 'koleksi','bk-blue',(int)$b['id_buku'],(int)$b['id_kategori'],$b['deskripsi'] ?? '',$b['penerbit'] ?? '',$b['tahun_terbit'] ?? '',$sale,$b['foto_sampul'] ?? ''];
   }
 
+  $inactiveBooks = $pdo->query('SELECT id_buku, judul, penulis, stok FROM buku WHERE active = FALSE ORDER BY id_buku DESC')->fetchAll(PDO::FETCH_ASSOC);
   $metrics = $pdo->query('SELECT total_pendapatan AS total, jumlah_transaksi AS transaksi, jumlah_buku_terjual FROM v_dashboard_penjualan')->fetch(PDO::FETCH_ASSOC);
   $terjual = (int)$metrics['jumlah_buku_terjual'];
   $bulanIni = $pdo->query("
@@ -205,7 +210,7 @@
       <link rel="stylesheet" href="/css/admin-extras.css">
   </head>
 
-  <body class="admin-body">
+  <body class="admin-body" data-session-user="<?= (int) $_SESSION['user']['id_user'] ?>">
       <!-- top admin bar -->
       <header class="admin-topbar">
           <div class="logo">
@@ -224,6 +229,7 @@
                   <button class="sidebar-btn active" data-tab="analytics">📊 Analytics Dashboard</button>
                   <button class="sidebar-btn" data-tab="buku">🗂️ Master Buku</button>
                   <button class="sidebar-btn" data-tab="pos">🛒 Kasir Penjualan (POS)</button>
+                  <button class="sidebar-btn" data-tab="kunjungan">Buku Tamu</button>
                   <button class="sidebar-btn" data-tab="reservasi">
                       <span>📅 Persetujuan Reservasi</span>
                       <span class="nav-count"><?= $rsvCount['pending'] ?? 0 ?></span>
@@ -233,6 +239,15 @@
 
           <!-- pages -->
           <main class="admin-content">
+              <section id="tab-kunjungan" class="tab-content">
+                  <div class="section-header"><h2>Daftar Buku Tamu</h2></div>
+                  <label>Tanggal (opsional) <input type="date" id="visit-admin-date"></label>
+                  <button type="button" class="btn-secondary" id="visit-admin-load">Muat Data</button>
+                  <p id="visit-admin-status" role="status"></p>
+                  <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Tanggal</th><th>Jam</th><th>Nama</th><th>Nomor HP</th><th>Jenis</th><th>Keperluan</th></tr></thead><tbody id="visit-admin-list"></tbody></table></div>
+                  <button type="button" class="btn-secondary" id="visit-admin-prev" disabled>Sebelumnya</button>
+                  <button type="button" class="btn-secondary" id="visit-admin-next" disabled>Berikutnya</button>
+              </section>
               <!-- analytics -->
               <section id="tab-analytics" class="tab-content active">
                   <div class="section-header">
@@ -247,7 +262,7 @@
                               <button class="period-filter active">Bulan Ini</button>
                               <button class="period-filter">Tahun Ini</button>
                           </div>
-                          <button type="button" class="btn-primary" id="btn-export-excel">⬇ Download Data</button>
+                          <button type="button" class="btn-primary" id="btn-export-excel" title="Unduh daftar transaksi seluruh periode">⬇ Download Penjualan (CSV)</button>
                       </div>
                   </div>
 
@@ -364,6 +379,15 @@
                           </table>
                       </div>
                   </div>
+                  <details class="admin-card" style="margin-top:20px">
+                      <summary>Buku Nonaktif (<?= count($inactiveBooks) ?>)</summary>
+                      <p class="subtitle">Periksa identitas dan stok fisik sebelum memulihkan buku.</p>
+                      <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Judul</th><th>Penulis</th><th>Stok tersimpan</th><th>Aksi</th></tr></thead><tbody>
+                      <?php foreach ($inactiveBooks as $book): ?>
+                          <tr><td><?= $h($book['judul']) ?></td><td><?= $h($book['penulis']) ?></td><td><?= $h($book['stok'] ?? '-') ?></td><td><button type="button" class="btn-sm btn-secondary" data-restore-book="<?= (int) $book['id_buku'] ?>">Pulihkan</button></td></tr>
+                      <?php endforeach; ?>
+                      </tbody></table></div>
+                  </details>
               </section>
 
               <!-- kasir -->
@@ -431,8 +455,9 @@
                               <span class="cart-label">Metode pembayaran</span>
                               <div class="pay-methods">
                                   <button type="button" class="pay-method active" data-method="tunai">💵 Tunai</button>
-                                  <button type="button" class="pay-method" data-method="qris">📱 QRIS</button>
+                                  <button type="button" class="pay-method" data-method="qris">📱 QRIS (manual)</button>
                               </div>
+                              <p id="qris-instructions" class="subtitle" hidden>Pembeli memindai QRIS yang tersedia di lokasi. Kasir memeriksa bukti pembayaran dan nominal sebelum mencatat transaksi.</p>
                               <div class="cash-box">
                                   <label for="cash-received">Uang diterima</label>
                                   <div class="cash-input">
@@ -512,8 +537,10 @@
                   <button type="button" class="popup-close" data-popup-close aria-label="Tutup">✕</button>
               </div>
               <div id="transaction-details"></div>
+              <p id="checkout-conflict-note" class="subtitle" hidden>Invoice sudah tercatat dengan kunci checkout ini. Periksa detail sebelum mengakhiri checkout tertunda.</p>
               <div class="popup-actions">
                   <button type="button" class="btn-secondary" data-popup-close>Tutup</button>
+                  <button type="button" class="btn-secondary" id="btn-resolve-checkout" hidden>Akhiri Checkout Tertunda</button>
                   <button type="button" class="btn-primary" id="btn-print-transaction">Cetak Struk</button>
               </div>
           </div>
@@ -635,14 +662,9 @@
           </div>
       </div>
 
-      <script src="/js/api.js"></script>
+      <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/../js/api.js') ?>"></script>
       <script src="/js/admin.js?v=<?= filemtime(__DIR__ . '/../js/admin.js') ?>"></script>
-      <script src="/js/api.js"></script>
-    <script src="/js/admin.js?v=<?= filemtime(__DIR__ . '/../js/admin.js') ?>"></script>
-    <script src="/js/admin-extras.js"></script>
-    <script src="/js/dashboard-analytics.js" defer></script>
-</body>
-</html>
-      <script src="/js/dashboard-analytics.js" defer></script>
+      <script src="/js/admin-extras.js?v=<?= filemtime(__DIR__ . '/../js/admin-extras.js') ?>"></script>
+      <script src="/js/dashboard-analytics.js?v=<?= filemtime(__DIR__ . '/../js/dashboard-analytics.js') ?>" defer></script>
   </body>
   </html>

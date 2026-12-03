@@ -33,13 +33,11 @@
                     </div>
                 </dl>
                 <?php if ($bentrok): ?>
-                    <div class="rsv-warning">⚠️ <strong>Bentrok jadwal:</strong> Workshop Puisi (10:00 - 14:00) sudah disetujui
-                        di
-                        ruangan &amp; tanggal yang sama. Edit jadwalnya sebelum menyetujui.</div>
+                    <div class="rsv-warning">⚠️ <strong>Bentrok jadwal:</strong> Ada reservasi disetujui pada ruangan dan tanggal yang sama dengan waktu beririsan. Edit jadwalnya sebelum menyetujui.</div>
                 <?php endif; ?>
                 <!-- tombol tampil sesuai status kartu (diatur CSS) -->
                 <div class="rsv-actions">
-                    <a class="btn-sm btn-secondary" href="https://wa.me/<?= preg_replace('/\D/', '', $wa) ?>"
+                    <a class="btn-sm btn-secondary" href="https://wa.me/<?= $h(preg_replace('/^0/', '62', preg_replace('/\D/', '', $wa))) ?>"
                         target="_blank" rel="noopener">💬 Chat WA</a>
                     <button class="btn-sm btn-secondary hide-rejected" data-action="edit">✏️ Edit</button>
                     <button class="btn-sm btn-danger only-pending" data-action="reject">Tolak</button>

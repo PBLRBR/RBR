@@ -31,7 +31,11 @@ function renderBookNotFound(): void {
             </section>
         </main>
         <?php require __DIR__ . '/_footer.php'; ?>
+        <?php require __DIR__ . '/_auth-modal.php'; ?>
+        <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script>
         <script src="/js/main.js?v=20261128-public-qa"></script>
+        <script src="/js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
+        <script src="/js/phone-validation.js"></script>
     </body>
     </html>
     <?php
@@ -84,7 +88,7 @@ $pageTitle = $judul . ' | SIMART';
         <section class="book-detail-layout">
             <div class="book-detail-cover<?= $fotoSampul ? ' has-image' : '' ?>" aria-label="Sampul <?= htmlspecialchars($judul) ?>">
                 <?php if ($fotoSampul): ?>
-                    <img src="<?= htmlspecialchars($fotoSampul, ENT_QUOTES, 'UTF-8') ?>" alt="Sampul buku <?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?>">
+                    <img onerror="this.onerror=null;this.src='/images/book-placeholder.svg'" src="<?= htmlspecialchars($fotoSampul, ENT_QUOTES, 'UTF-8') ?>" alt="Sampul buku <?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?>">
                 <?php else: ?>
                     <span class="cover-kicker">Koleksi SIMART</span><strong><?= htmlspecialchars($judul) ?></strong><span class="cover-author"><?= htmlspecialchars($penulis) ?></span>
                 <?php endif; ?>
@@ -107,9 +111,9 @@ $pageTitle = $judul . ' | SIMART';
     <!-- footer -->
     <?php require __DIR__ . '/_footer.php'; ?>
     <?php require __DIR__ . '/_auth-modal.php'; ?>
-    <script src="/js/api.js"></script>
+    <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script>
     <script src="/js/main.js?v=20261128-auth-modal"></script>
-    <script src="/js/login.js"></script>
+    <script src="/js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
     <script src="/js/phone-validation.js"></script>
 </body>
 </html>

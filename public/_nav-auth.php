@@ -7,7 +7,7 @@ $authQuery = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_QUERY);
 if (is_string($authQuery) && $authQuery !== '') $authReturn .= '?' . $authQuery;
 if (!str_starts_with($authReturn, '/') || str_starts_with($authReturn, '//')) $authReturn = '/';
 ?>
-<div class="nav-auth">
+<div class="nav-auth" data-session-user="<?= (int) ($user['id_user'] ?? 0) ?>">
     <?php if ($user): ?>
         <a class="btn-secondary user-profile" href="<?= ($user['role'] ?? '') === 'admin' ? '/admin/' : '/profil.php' ?>"><img src="/images/rbr.png" alt="" class="profile-avatar"><span class="nav-account-name"><?= ($user['role'] ?? '') === 'admin' ? 'Admin' : esc($user['nama'] ?? 'Akun') ?></span></a>
         <button type="button" class="btn-secondary" data-logout>Keluar</button>

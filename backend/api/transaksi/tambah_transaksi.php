@@ -115,13 +115,15 @@ try {
             http_response_code(409);
             echo json_encode([
                 'success' => false,
-                'message' => 'ID checkout sudah digunakan untuk isi transaksi berbeda. Muat ulang POS dan periksa riwayat transaksi.'
+                'message' => 'ID checkout sudah digunakan untuk isi transaksi berbeda. Periksa invoice yang sudah tercatat.',
+                'code' => 'CHECKOUT_KEY_CONFLICT',
+                'data' => ['id_transaksi' => $existing['id_transaksi'], 'kode_invoice' => $existing['kode_invoice']]
             ]);
             exit;
         }
 
         $details = $pdo->prepare(
-            'SELECT d.id_buku, d.jumlah_beli, d.subtotal, b.judul,
+            'SELECT d.id_buku, d.jumlah_beli, d.subtotal, COALESCE(d.judul_buku_snapshot, b.judul) AS judul,
             CASE WHEN b.active AND b.bisa_dijual
             THEN b.stok ELSE 0 END AS stok_tersisa
             FROM detail_transaksi_penjualan d
@@ -193,8 +195,8 @@ try {
 
     $detailInsert = $pdo->prepare(
         'INSERT INTO detail_transaksi_penjualan
-        (id_transaksi, id_buku, jumlah_beli, subtotal)
-        VALUES (:transaksi, :buku, :qty, :subtotal)'
+        (id_transaksi, id_buku, jumlah_beli, subtotal, judul_buku_snapshot)
+        VALUES (:transaksi, :buku, :qty, :subtotal, :judul)'
     );
     $stockUpdate = $pdo->prepare(
         'UPDATE buku SET stok = stok - :qty WHERE id_buku = :id RETURNING stok'
@@ -206,6 +208,7 @@ try {
             'buku' => $line['id_buku'],
             'qty' => $line['jumlah_beli'],
             'subtotal' => $line['subtotal'],
+            'judul' => $line['judul'],
         ]);
 
         $stockUpdate->execute([

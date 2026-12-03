@@ -33,8 +33,8 @@
     const getReport = async (endpoint, period, signal) => {
         const url = apiUrl(`laporan/${endpoint}.php?` + new URLSearchParams({ periode: period }));
         const response = await fetch(url, {
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json' },
+            credentials: 'same-origin', cache: 'no-store',
+            headers: { Accept: 'application/json', ...(pageUserId ? {'X-SIMART-User': pageUserId} : {}) },
             signal,
         });
         handleSessionUnauthorized(response.status, `laporan/${endpoint}.php`);
@@ -285,6 +285,10 @@
         });
         // Filter "Tahun Ini" lama diganti "6 Bulan" agar cocok dengan API yang tersedia.
         // Bila struktur tombol sudah diubah FE, tombol ekstra dibiarkan tidak tersentuh.
+        document.addEventListener('simart:checkout-saved', () => {
+            const current = buttons.find(button => button.classList.contains('active'));
+            load(current?.dataset.periode || 'bulan_ini', current?.textContent || 'Bulan Ini');
+        });
         load('bulan_ini', 'Bulan Ini');
     }
 

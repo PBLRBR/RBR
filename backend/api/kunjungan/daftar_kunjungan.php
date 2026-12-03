@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../helpers/phone.php';
 require_once __DIR__ . '/../../helpers/rate_limit.php';
+require_once __DIR__ . '/../auth/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -25,6 +26,20 @@ try {
         exit;
     }
 
+    $useMember = $input['use_member'] ?? false;
+    if (!is_bool($useMember)) {
+        http_response_code(422);
+        echo json_encode(['success' => false, 'message' => 'Pilihan jenis kunjungan tidak valid.']);
+        exit;
+    }
+    if ($useMember) {
+        wajibLogin();
+        if (($_SESSION['user']['role'] ?? '') !== 'member') {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Gunakan akun member untuk mencatat kunjungan member.']);
+            exit;
+        }
+    }
     $namaInput = $input['nama_pengunjung'] ?? null;
     $keperluanInput = $input['keperluan'] ?? null;
 
@@ -32,7 +47,7 @@ try {
     $no_hp = normalizeIndonesianMobile($input['no_hp'] ?? null);
     $keperluan = is_string($keperluanInput) ? trim($keperluanInput) : '';
 
-    if ($nama === '' || $keperluan === '') {
+    if ((!$useMember && $nama === '') || $keperluan === '') {
         http_response_code(422);
         echo json_encode([
             'success' => false,
@@ -59,7 +74,7 @@ try {
         exit;
     }
 
-    if ($no_hp === null) {
+    if (!$useMember && $no_hp === null) {
         http_response_code(422);
         echo json_encode([
             'success' => false,
@@ -100,38 +115,32 @@ try {
 
     $pdo->beginTransaction();
 
-    // Cari pengunjung berdasarkan nomor HP.
-    $stmt = $pdo->prepare(
-        'INSERT INTO pengunjung (id_user, nama_pengunjung, no_hp)
-     VALUES (NULL, :nama, :no_hp)
-     ON CONFLICT (no_hp) DO NOTHING
-     RETURNING id_pengunjung'
-    );
-    $stmt->execute([
-        'nama' => $nama,
-        'no_hp' => $no_hp,
-    ]);
-    $id_pengunjung = $stmt->fetchColumn();
-
-    if ($id_pengunjung === false) {
-        $stmt = $pdo->prepare(
-            'SELECT id_pengunjung
-         FROM pengunjung
-         WHERE no_hp = :no_hp
-         FOR KEY SHARE'
-        );
-        $stmt->execute(['no_hp' => $no_hp]);
+    if ($useMember) {
+        $memberId = (int) $_SESSION['user']['id_user'];
+        $stmt = $pdo->prepare('INSERT INTO pengunjung (id_user) VALUES (:id) ON CONFLICT (id_user) DO NOTHING RETURNING id_pengunjung');
+        $stmt->execute(['id' => $memberId]);
         $id_pengunjung = $stmt->fetchColumn();
-
         if ($id_pengunjung === false) {
-            $pdo->rollBack();
-            http_response_code(409);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Profil pengunjung berubah. Silakan kirim ulang.',
-            ]);
-            exit;
+            $stmt = $pdo->prepare('SELECT id_pengunjung FROM pengunjung WHERE id_user = :id FOR KEY SHARE');
+            $stmt->execute(['id' => $memberId]);
+            $id_pengunjung = $stmt->fetchColumn();
         }
+    } else {
+        $stmt = $pdo->prepare('INSERT INTO pengunjung (id_user, nama_pengunjung, no_hp) VALUES (NULL, :nama, :no_hp) ON CONFLICT (no_hp) DO NOTHING RETURNING id_pengunjung');
+        $stmt->execute(['nama' => $nama, 'no_hp' => $no_hp]);
+        $id_pengunjung = $stmt->fetchColumn();
+        if ($id_pengunjung === false) {
+            // Jangan mengubah nama historis atau diam-diam memakai identitas orang lain.
+            $stmt = $pdo->prepare('SELECT id_pengunjung FROM pengunjung WHERE no_hp = :no_hp AND lower(btrim(nama_pengunjung)) = lower(btrim(:nama)) FOR KEY SHARE');
+            $stmt->execute(['no_hp' => $no_hp, 'nama' => $nama]);
+            $id_pengunjung = $stmt->fetchColumn();
+        }
+    }
+    if ($id_pengunjung === false) {
+        $pdo->rollBack();
+        http_response_code(422);
+        echo json_encode(['success' => false, 'message' => 'Identitas pengunjung tidak cocok. Periksa kembali isian atau hubungi pengelola.']);
+        exit;
     }
 
     // Catat kunjungan pengunjung.
