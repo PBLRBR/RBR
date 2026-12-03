@@ -1,0 +1,51 @@
+/* Ikon SVG + perbaikan kartu POS. Dimuat paling akhir di admin/index.php. */
+.icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; fill: currentColor; }
+.btn-label { display: inline-flex; align-items: center; gap: 10px; }
+.btn-label .icon { width: 20px; height: 20px; }
+.popup-close { display: inline-flex; align-items: center; justify-content: center; }
+.popup-close .icon { width: 20px; height: 20px; }
+.rsv-warning .icon { width: 18px; height: 18px; vertical-align: -4px; }
+
+/* kolom pencarian dengan ikon */
+.search-field { position: relative; display: block; }
+.search-field .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--color-text-muted); pointer-events: none; }
+.search-field .search-input { width: 100%; max-width: none; margin-bottom: 0; padding-left: 40px; }
+.table-toolbar .search-field { flex: 1; max-width: 420px; }
+.pos-catalog .search-field { margin-bottom: 0; }
+
+/* kartu POS: tanpa ikon buku, teks dipotong "..." */
+.pos-item-main { flex: 1; min-width: 0; }
+.pos-item-info { min-width: 0; width: 100%; }
+.pos-item-info h4,
+.pos-item-author,
+.cart-item-name {
+    display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.pos-item-info h4, .cart-item-name { -webkit-line-clamp: 2; line-clamp: 2; }
+.pos-item-author { -webkit-line-clamp: 1; line-clamp: 1; }
+.pos-item-foot { margin-top: auto; }
+.cart-item-info { min-width: 0; }
+
+/* tombol hapus item keranjang (teks dari admin.js diganti ikon) */
+.cart-item-remove { font-size: 0; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+.cart-item-remove::before {
+    content: ""; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: url(/icons/close.svg) center / contain no-repeat;
+    mask: url(/icons/close.svg) center / contain no-repeat;
+}
+
+/* tombol hanya ikon (tanpa display agar .only-* tetap bisa menyembunyikan) */
+.btn-icon { padding: 6px 10px; line-height: 1; }
+.btn-icon .icon { width: 18px; height: 18px; margin: 0; vertical-align: middle; }
+.btn-primary.btn-icon { padding: 9px 14px; }
+.btn-primary.btn-icon .icon { width: 20px; height: 20px; }
+
+/* Buku Tamu */
+.visit-filter { display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--color-text-muted); }
+.visit-filter input[type="date"] { padding: 9px 10px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-bg-card); color: var(--color-text-main); font: inherit; }
+.simart-pager .icon { width: 18px; height: 18px; margin: 0; }
+#tab-kunjungan .data-table td { vertical-align: top; }
+
+/* keranjang: tanpa ikon buku biru */
+.cart-item { grid-template-columns: 1fr auto; }
+.cart-item .book-icon { display: none; }

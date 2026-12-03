@@ -1,6 +1,7 @@
 <?php
   $rsvStart = hrtime(true);
   require_once __DIR__ . '/../_data.php';
+require_once __DIR__ . '/../_icons.php';
   requireAppUser(true);
 
   $rsvBeforeDb = hrtime(true);
@@ -66,10 +67,11 @@
           SELECT r.id_reservasi, r.id_tempat, r.nama_acara, r.penanggung_jawab,
                  r.kontak_wa, r.deskripsi_acara, r.tanggal_acara, r.jam_mulai,
                  r.jam_selesai, r.status_reservasi, t.nama_tempat,
-                 EXISTS (SELECT 1 FROM reservasi x WHERE x.id_tempat = r.id_tempat
-                   AND x.tanggal_acara = r.tanggal_acara AND x.id_reservasi <> r.id_reservasi
-                   AND x.status_reservasi = 'disetujui' AND x.jam_mulai < r.jam_selesai
-                   AND x.jam_selesai > r.jam_mulai) AS bentrok
+                 CASE WHEN r.status_reservasi = 'menunggu' THEN (
+                   SELECT c.nama_acara || ' (' || to_char(c.jam_mulai, 'HH24:MI') || ' - ' || to_char(c.jam_selesai, 'HH24:MI') || ')'
+                   FROM reservasi c WHERE c.id_tempat = r.id_tempat AND c.tanggal_acara = r.tanggal_acara
+                     AND c.status_reservasi = 'disetujui' AND c.id_reservasi <> r.id_reservasi
+                     AND c.jam_mulai < r.jam_selesai AND c.jam_selesai > r.jam_mulai LIMIT 1) END AS bentrok_info
           {$from}{$where}
       ),
       jumlah_hasil AS (
@@ -132,7 +134,7 @@
   $metaStatus = ['menunggu'=>'pending','disetujui'=>'approved','ditolak'=>'rejected'];
   $reservations = [];
   foreach ($resRows as $r) {
-      $reservations[] = [$r['penanggung_jawab'],$r['nama_acara'],$r['nama_tempat'],$r['tanggal_acara'],substr($r['jam_mulai'],0,5),substr($r['jam_selesai'],0,5),0,$r['kontak_wa'],'—',$metaStatus[$r['status_reservasi']] ?? 'pending',boolPg($r['bentrok']),(int)$r['id_reservasi'],(int)$r['id_tempat'],$r['deskripsi_acara'] ?? ''];
+      $reservations[] = [$r['penanggung_jawab'],$r['nama_acara'],$r['nama_tempat'],$r['tanggal_acara'],substr($r['jam_mulai'],0,5),substr($r['jam_selesai'],0,5),0,$r['kontak_wa'],'—',$metaStatus[$r['status_reservasi']] ?? 'pending',($r['bentrok_info'] ?? null) ?: false,(int)$r['id_reservasi'],(int)$r['id_tempat'],$r['deskripsi_acara'] ?? ''];
   }
   $statusMeta = ['pending'=>['Menunggu Review','badge-warning'],'approved'=>['Disetujui','badge-success'],'rejected'=>['Ditolak','badge-danger']];
 
@@ -207,6 +209,7 @@
       <link rel="stylesheet" href="/css/simart-fe-enhancements.css">
       <link rel="stylesheet" href="/css/dashboard-analytics.css">
       <link rel="stylesheet" href="/css/admin-extras.css">
+      <link rel="stylesheet" href="/css/admin-icons.css">
   </head>
 
   <body class="admin-body" data-session-user="<?= (int) $_SESSION['user']['id_user'] ?>">
@@ -218,19 +221,19 @@
           </div>
           <div class="admin-user-info">
               <a href="/" class="btn-sm btn-secondary">Lihat Website</a>
-              <button class="btn-sm btn-secondary" type="button" data-logout>Logout</button>
+              <button class="btn-sm btn-secondary btn-icon" type="button" data-logout title="Logout" aria-label="Logout"><?= icon('logout') ?></button>
           </div>
       </header>
       <div class="admin-container">
           <!-- sidebar -->
           <aside class="admin-sidebar">
               <nav class="sidebar-menu">
-                  <button class="sidebar-btn active" data-tab="analytics">📊 Analytics Dashboard</button>
-                  <button class="sidebar-btn" data-tab="buku">🗂️ Master Buku</button>
-                  <button class="sidebar-btn" data-tab="pos">🛒 Kasir Penjualan (POS)</button>
-                  <button class="sidebar-btn" data-tab="kunjungan">Buku Tamu</button>
+                  <button class="sidebar-btn active" data-tab="analytics"><span class="btn-label"><?= icon('analytics') ?>Analytics Dashboard</span></button>
+                  <button class="sidebar-btn" data-tab="buku"><span class="btn-label"><?= icon('menu_book') ?>Master Buku</span></button>
+                  <button class="sidebar-btn" data-tab="pos"><span class="btn-label"><?= icon('shopping_cart') ?>Kasir Penjualan (POS)</span></button>
+                  <button class="sidebar-btn" data-tab="kunjungan"><span class="btn-label"><?= icon('contacts') ?>Buku Tamu</span></button>
                   <button class="sidebar-btn" data-tab="reservasi">
-                      <span>📅 Persetujuan Reservasi</span>
+                      <span class="btn-label"><?= icon('event') ?>Persetujuan Reservasi</span>
                       <span class="nav-count"><?= $rsvCount['pending'] ?? 0 ?></span>
                   </button>
               </nav>
@@ -239,13 +242,28 @@
           <!-- pages -->
           <main class="admin-content">
               <section id="tab-kunjungan" class="tab-content">
-                  <div class="section-header"><h2>Daftar Buku Tamu</h2></div>
-                  <label>Tanggal (opsional) <input type="date" id="visit-admin-date"></label>
-                  <button type="button" class="btn-secondary" id="visit-admin-load">Muat Data</button>
-                  <p id="visit-admin-status" role="status"></p>
-                  <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Tanggal</th><th>Jam</th><th>Nama</th><th>Nomor HP</th><th>Jenis</th><th>Keperluan</th></tr></thead><tbody id="visit-admin-list"></tbody></table></div>
-                  <button type="button" class="btn-secondary" id="visit-admin-prev" disabled>Sebelumnya</button>
-                  <button type="button" class="btn-secondary" id="visit-admin-next" disabled>Berikutnya</button>
+                  <div class="section-header">
+                      <div>
+                          <h2>Daftar Buku Tamu</h2>
+                          <p class="subtitle">Catatan kunjungan langsung ke Rumah Budaya Ratna.</p>
+                      </div>
+                  </div>
+                  <div class="admin-card">
+                      <div class="table-toolbar">
+                          <label class="visit-filter" for="visit-admin-date">Tanggal (opsional)
+                              <input type="date" id="visit-admin-date">
+                          </label>
+                          <button type="button" class="btn-primary btn-icon" id="visit-admin-load" title="Muat Data" aria-label="Muat Data"><?= icon('refresh') ?></button>
+                      </div>
+                      <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Tanggal</th><th>Jam</th><th>Nama</th><th>Nomor HP</th><th>Jenis</th><th>Keperluan</th></tr></thead><tbody id="visit-admin-list"></tbody></table></div>
+                      <div class="simart-pager-wrap">
+                          <nav class="simart-pager" aria-label="Navigasi halaman">
+                              <span id="visit-admin-status" class="simart-pager-info" role="status"></span>
+                              <button type="button" id="visit-admin-prev" aria-label="Sebelumnya" disabled><?= icon('chevron_left') ?></button>
+                              <button type="button" id="visit-admin-next" aria-label="Berikutnya" disabled><?= icon('chevron_right') ?></button>
+                          </nav>
+                      </div>
+                  </div>
               </section>
               <!-- analytics -->
               <section id="tab-analytics" class="tab-content active">
@@ -261,7 +279,7 @@
                               <button class="period-filter active">Bulan Ini</button>
                               <button class="period-filter">Tahun Ini</button>
                           </div>
-                          <button type="button" class="btn-primary" id="btn-export-excel" title="Unduh daftar transaksi seluruh periode">⬇ Download Penjualan (CSV)</button>
+                          <button type="button" class="btn-primary" id="btn-export-excel" title="Unduh daftar transaksi seluruh periode"><?= icon('download') ?> Download Penjualan (CSV)</button>
                       </div>
                   </div>
 
@@ -314,7 +332,7 @@
                           </tbody>
                       </table>
                       <div class="table-footer">
-                          <button type="button" class="btn-sm btn-secondary" id="btn-tx-toggle">Lihat Data Lengkap</button>
+                          <button type="button" class="btn-sm btn-primary" id="btn-tx-toggle">Lihat Data Lengkap</button>
                           <div class="simart-pager-wrap" id="tx-pager"></div>
                       </div>
                   </div>
@@ -330,7 +348,7 @@
                           </tbody>
                       </table>
                       <div class="table-footer">
-                          <button type="button" class="btn-sm btn-secondary" id="btn-best-toggle">Lihat Data Lengkap</button>
+                          <button type="button" class="btn-sm btn-primary" id="btn-best-toggle">Lihat Data Lengkap</button>
                           <div class="simart-pager-wrap" id="best-pager"></div>
                       </div>
                   </div>
@@ -349,9 +367,9 @@
                   <div class="master-panel active" id="master-buku">
                       <div class="admin-card">
                           <div class="table-toolbar">
-                              <input type="text" id="book-search" class="search-input" placeholder="🔍 Cari judul atau penulis">
+                              <div class="search-field"><?= icon('search') ?><input type="text" id="book-search" class="search-input" placeholder="Cari judul atau penulis"></div>
                               <span class="table-count" id="book-count">Menampilkan <?= count($books) ?> buku</span>
-                              <button class="btn-primary" id="btn-add-book">+ Tambah Buku Baru</button>
+                              <button class="btn-primary btn-icon" id="btn-add-book" title="Tambah Buku Baru" aria-label="Tambah Buku Baru"><?= icon('add') ?></button>
                           </div>
                           <table class="data-table">
                               <thead>
@@ -368,9 +386,9 @@
                                       <td><?php if ($stok === 0): ?><span class="stock-out">Habis</span><?php elseif ($stok <= 3): ?><span class="stock-low"><?= $stok ?></span><?php else: echo $stok; endif; ?></td>
                                       <td><span class="badge"><?= $h($kondisi) ?></span></td>
                                       <td>
-                                          <button type="button" class="btn-sm btn-secondary btn-detail-book">Detail</button>
-                                          <button type="button" class="btn-sm btn-secondary btn-edit-book">Edit</button>
-                                          <button class="btn-sm btn-danger btn-delete-book">Hapus</button>
+                                          <button type="button" class="btn-sm btn-secondary btn-icon btn-detail-book" title="Detail" aria-label="Detail"><?= icon('visibility') ?></button>
+                                          <button type="button" class="btn-sm btn-secondary btn-icon btn-edit-book" title="Edit" aria-label="Edit"><?= icon('edit') ?></button>
+                                          <button class="btn-sm btn-danger btn-icon btn-delete-book" title="Hapus" aria-label="Hapus"><?= icon('delete') ?></button>
                                       </td>
                                   </tr>
                                   <?php endforeach; ?>
@@ -401,7 +419,7 @@
                   <div class="pos-layout">
                       <!-- katalog -->
                       <div class="pos-catalog">
-                          <input type="text" id="pos-search" class="search-input" placeholder="🔍 Cari judul atau penulis">
+                          <div class="search-field"><?= icon('search') ?><input type="text" id="pos-search" class="search-input" placeholder="Cari judul atau penulis"></div>
                           <p class="pos-catalog-meta"><span id="pos-count">Menampilkan <?= count($books) ?> buku</span> · klik buku untuk menambahkan ke keranjang</p>
 
                           <div class="pos-items-grid">
@@ -410,7 +428,6 @@
                               <div class="pos-item-card<?= $stok === 0 ? ' out-of-stock' : '' ?>" data-id="<?= $idBuku ?>" data-judul="<?= $h($judul) ?>"
                                   data-harga="<?= $harga ?>" data-stok="<?= $stok ?>" data-kondisi="<?= $h($kondisi) ?>" data-warna="<?= $warna ?>">
                                   <div class="pos-item-main">
-                                      <span class="book-icon <?= $warna ?>"></span>
                                       <div class="pos-item-info">
                                           <h4><?= $h($judul) ?></h4>
                                           <p class="pos-item-author"><?= $h($penulis) ?></p>
@@ -453,8 +470,8 @@
                               </div>
                               <span class="cart-label">Metode pembayaran</span>
                               <div class="pay-methods">
-                                  <button type="button" class="pay-method active" data-method="tunai">💵 Tunai</button>
-                                  <button type="button" class="pay-method" data-method="qris">📱 QRIS (manual)</button>
+                                  <button type="button" class="pay-method active" data-method="tunai"><?= icon('payments') ?> Tunai</button>
+                                  <button type="button" class="pay-method" data-method="qris"><?= icon('qr_code_2') ?> QRIS (manual)</button>
                               </div>
                               <p id="qris-instructions" class="subtitle" hidden>Pembeli memindai QRIS yang tersedia di lokasi. Kasir memeriksa bukti pembayaran dan nominal sebelum mencatat transaksi.</p>
                               <div class="cash-box">
@@ -516,10 +533,10 @@
                           <input type="hidden" name="rsv_status" value="<?= $h($rsvFilter) ?>">
                           <input type="hidden" name="rsv_page" value="1">
 
-                          <input type="search" class="search-input" name="rsv_q"
+                          <div class="search-field"><?= icon('search') ?><input type="search" class="search-input" name="rsv_q"
                               value="<?= $h($rsvSearch) ?>"
                               aria-label="Cari reservasi"
-                              placeholder="Cari acara, pemohon, atau ruangan">
+                              placeholder="Cari acara, pemohon, atau ruangan"></div>
                       </form>
                   </div>
                   <p id="rsv-loading" class="subtitle" role="status"></p>
@@ -533,7 +550,7 @@
           <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="transaction-title" style="max-width:700px">
               <div class="popup-header">
                   <h3 id="transaction-title">Detail Transaksi</h3>
-                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup">✕</button>
+                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup"><?= icon('close') ?></button>
               </div>
               <div id="transaction-details"></div>
               <p id="checkout-conflict-note" class="subtitle" hidden>Invoice sudah tercatat dengan kunci checkout ini. Periksa detail sebelum mengakhiri checkout tertunda.</p>
@@ -548,7 +565,7 @@
           <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="book-detail-title">
               <div class="popup-header">
                   <h3 id="book-detail-title">Detail Buku</h3>
-                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup">✕</button>
+                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup"><?= icon('close') ?></button>
               </div>
               <div id="book-detail-content"></div>
               <div class="popup-actions"><button type="button" class="btn-primary" data-popup-close>Tutup</button></div>
@@ -560,7 +577,7 @@
           <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="book-popup-title">
               <div class="popup-header">
                   <h3 id="book-popup-title">Tambah Buku Baru</h3>
-                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup">✕</button>
+                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup"><?= icon('close') ?></button>
               </div>
               <form id="form-add-book">
                   <div class="form-group">
@@ -616,7 +633,7 @@
           <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="rsv-popup-title">
               <div class="popup-header">
                   <h3 id="rsv-popup-title">Edit Permintaan Reservasi</h3>
-                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup">✕</button>
+                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup"><?= icon('close') ?></button>
               </div>
               <form id="form-edit-reservation">
                   <div class="form-group row-time">
@@ -651,7 +668,7 @@
           <div class="popup-box popup-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
               <div class="popup-header">
                   <h3 id="confirm-title">Konfirmasi</h3>
-                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup">✕</button>
+                  <button type="button" class="popup-close" data-popup-close aria-label="Tutup"><?= icon('close') ?></button>
               </div>
               <p class="confirm-message" id="confirm-message"></p>
               <div class="popup-actions">
