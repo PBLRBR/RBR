@@ -222,7 +222,7 @@ require_once __DIR__ . '/../_icons.php';
           </div>
           <div class="admin-user-info">
               <a href="/" class="btn-sm btn-secondary">Lihat Website</a>
-              <button class="btn-sm btn-secondary" type="button" data-logout>Logout</button>
+              <button class="btn-sm btn-secondary btn-icon" type="button" data-logout title="Logout" aria-label="Logout"><?= icon('logout') ?></button>
           </div>
       </header>
       <div class="admin-container">
@@ -232,7 +232,7 @@ require_once __DIR__ . '/../_icons.php';
                   <button class="sidebar-btn active" data-tab="analytics"><span class="btn-label"><?= icon('analytics') ?>Analytics Dashboard</span></button>
                   <button class="sidebar-btn" data-tab="buku"><span class="btn-label"><?= icon('menu_book') ?>Master Buku</span></button>
                   <button class="sidebar-btn" data-tab="pos"><span class="btn-label"><?= icon('shopping_cart') ?>Kasir Penjualan (POS)</span></button>
-                  <button class="sidebar-btn" data-tab="kunjungan">Buku Tamu</button>
+                  <button class="sidebar-btn" data-tab="kunjungan"><span class="btn-label"><?= icon('contacts') ?>Buku Tamu</span></button>
                   <button class="sidebar-btn" data-tab="reservasi">
                       <span class="btn-label"><?= icon('event') ?>Persetujuan Reservasi</span>
                       <span class="nav-count"><?= $rsvCount['pending'] ?? 0 ?></span>
@@ -243,13 +243,28 @@ require_once __DIR__ . '/../_icons.php';
           <!-- pages -->
           <main class="admin-content">
               <section id="tab-kunjungan" class="tab-content">
-                  <div class="section-header"><h2>Daftar Buku Tamu</h2></div>
-                  <label>Tanggal (opsional) <input type="date" id="visit-admin-date"></label>
-                  <button type="button" class="btn-secondary" id="visit-admin-load">Muat Data</button>
-                  <p id="visit-admin-status" role="status"></p>
-                  <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Tanggal</th><th>Jam</th><th>Nama</th><th>Nomor HP</th><th>Jenis</th><th>Keperluan</th></tr></thead><tbody id="visit-admin-list"></tbody></table></div>
-                  <button type="button" class="btn-secondary" id="visit-admin-prev" disabled>Sebelumnya</button>
-                  <button type="button" class="btn-secondary" id="visit-admin-next" disabled>Berikutnya</button>
+                  <div class="section-header">
+                      <div>
+                          <h2>Daftar Buku Tamu</h2>
+                          <p class="subtitle">Catatan kunjungan langsung ke Rumah Budaya Ratna.</p>
+                      </div>
+                  </div>
+                  <div class="admin-card">
+                      <div class="table-toolbar">
+                          <label class="visit-filter" for="visit-admin-date">Tanggal (opsional)
+                              <input type="date" id="visit-admin-date">
+                          </label>
+                          <button type="button" class="btn-primary btn-icon" id="visit-admin-load" title="Muat Data" aria-label="Muat Data"><?= icon('refresh') ?></button>
+                      </div>
+                      <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Tanggal</th><th>Jam</th><th>Nama</th><th>Nomor HP</th><th>Jenis</th><th>Keperluan</th></tr></thead><tbody id="visit-admin-list"></tbody></table></div>
+                      <div class="simart-pager-wrap">
+                          <nav class="simart-pager" aria-label="Navigasi halaman">
+                              <span id="visit-admin-status" class="simart-pager-info" role="status"></span>
+                              <button type="button" id="visit-admin-prev" aria-label="Sebelumnya" disabled><?= icon('chevron_left') ?></button>
+                              <button type="button" id="visit-admin-next" aria-label="Berikutnya" disabled><?= icon('chevron_right') ?></button>
+                          </nav>
+                      </div>
+                  </div>
               </section>
               <!-- analytics -->
               <section id="tab-analytics" class="tab-content active">
@@ -318,7 +333,7 @@ require_once __DIR__ . '/../_icons.php';
                           </tbody>
                       </table>
                       <div class="table-footer">
-                          <button type="button" class="btn-sm btn-secondary" id="btn-tx-toggle">Lihat Data Lengkap</button>
+                          <button type="button" class="btn-sm btn-primary" id="btn-tx-toggle">Lihat Data Lengkap</button>
                           <div class="simart-pager-wrap" id="tx-pager"></div>
                       </div>
                   </div>
@@ -334,7 +349,7 @@ require_once __DIR__ . '/../_icons.php';
                           </tbody>
                       </table>
                       <div class="table-footer">
-                          <button type="button" class="btn-sm btn-secondary" id="btn-best-toggle">Lihat Data Lengkap</button>
+                          <button type="button" class="btn-sm btn-primary" id="btn-best-toggle">Lihat Data Lengkap</button>
                           <div class="simart-pager-wrap" id="best-pager"></div>
                       </div>
                   </div>
@@ -355,7 +370,7 @@ require_once __DIR__ . '/../_icons.php';
                           <div class="table-toolbar">
                               <div class="search-field"><?= icon('search') ?><input type="text" id="book-search" class="search-input" placeholder="Cari judul atau penulis"></div>
                               <span class="table-count" id="book-count">Menampilkan <?= count($books) ?> buku</span>
-                              <button class="btn-primary" id="btn-add-book">+ Tambah Buku Baru</button>
+                              <button class="btn-primary btn-icon" id="btn-add-book" title="Tambah Buku Baru" aria-label="Tambah Buku Baru"><?= icon('add') ?></button>
                           </div>
                           <table class="data-table">
                               <thead>
@@ -372,9 +387,9 @@ require_once __DIR__ . '/../_icons.php';
                                       <td><?php if ($stok === 0): ?><span class="stock-out">Habis</span><?php elseif ($stok <= 3): ?><span class="stock-low"><?= $stok ?></span><?php else: echo $stok; endif; ?></td>
                                       <td><span class="badge"><?= $h($kondisi) ?></span></td>
                                       <td>
-                                          <button type="button" class="btn-sm btn-secondary btn-detail-book">Detail</button>
-                                          <button type="button" class="btn-sm btn-secondary btn-edit-book">Edit</button>
-                                          <button class="btn-sm btn-danger btn-delete-book">Hapus</button>
+                                          <button type="button" class="btn-sm btn-secondary btn-icon btn-detail-book" title="Detail" aria-label="Detail"><?= icon('visibility') ?></button>
+                                          <button type="button" class="btn-sm btn-secondary btn-icon btn-edit-book" title="Edit" aria-label="Edit"><?= icon('edit') ?></button>
+                                          <button class="btn-sm btn-danger btn-icon btn-delete-book" title="Hapus" aria-label="Hapus"><?= icon('delete') ?></button>
                                       </td>
                                   </tr>
                                   <?php endforeach; ?>

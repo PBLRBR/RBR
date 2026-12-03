@@ -38,13 +38,13 @@
                 <?php endif; ?>
                 <!-- tombol tampil sesuai status kartu (diatur CSS) -->
                 <div class="rsv-actions">
-                    <a class="btn-sm btn-secondary" href="https://wa.me/<?= $h($waNum) ?>"
-                        target="_blank" rel="noopener"><?= icon('chat') ?> Chat WA</a>
-                    <button class="btn-sm btn-secondary hide-rejected" data-action="edit"><?= icon('edit') ?> Edit</button>
+                    <a class="btn-sm btn-secondary btn-icon" href="https://wa.me/<?= $h($waNum) ?>"
+                        target="_blank" rel="noopener" title="Chat WA" aria-label="Chat WA"><?= icon('chat') ?></a>
+                    <button class="btn-sm btn-secondary btn-icon hide-rejected" data-action="edit" title="Edit" aria-label="Edit"><?= icon('edit') ?></button>
                     <button class="btn-sm btn-danger only-pending" data-action="reject">Tolak</button>
                     <button class="btn-sm btn-approve only-pending" data-action="approve"><?= icon('check') ?> Setujui</button>
-                    <button class="btn-sm btn-secondary only-approved" data-action="reset">Batalkan Persetujuan</button>
-                    <button class="btn-sm btn-secondary only-rejected" data-action="reset">Kembalikan ke Review</button>
+                    <button class="btn-sm btn-secondary btn-icon only-approved" data-action="reset" title="Batalkan Persetujuan" aria-label="Batalkan Persetujuan"><?= icon('undo') ?></button>
+                    <button class="btn-sm btn-secondary btn-icon only-rejected" data-action="reset" title="Kembalikan ke Review" aria-label="Kembalikan ke Review"><?= icon('undo') ?></button>
                 </div>
             </article>
         <?php endforeach; ?>

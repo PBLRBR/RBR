@@ -33,3 +33,19 @@
     -webkit-mask: url(/icons/close.svg) center / contain no-repeat;
     mask: url(/icons/close.svg) center / contain no-repeat;
 }
+
+/* tombol hanya ikon (tanpa display agar .only-* tetap bisa menyembunyikan) */
+.btn-icon { padding: 6px 10px; line-height: 1; }
+.btn-icon .icon { width: 18px; height: 18px; margin: 0; vertical-align: middle; }
+.btn-primary.btn-icon { padding: 9px 14px; }
+.btn-primary.btn-icon .icon { width: 20px; height: 20px; }
+
+/* Buku Tamu */
+.visit-filter { display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--color-text-muted); }
+.visit-filter input[type="date"] { padding: 9px 10px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-bg-card); color: var(--color-text-main); font: inherit; }
+.simart-pager .icon { width: 18px; height: 18px; margin: 0; }
+#tab-kunjungan .data-table td { vertical-align: top; }
+
+/* keranjang: tanpa ikon buku biru */
+.cart-item { grid-template-columns: 1fr auto; }
+.cart-item .book-icon { display: none; }
