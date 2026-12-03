@@ -1746,6 +1746,157 @@ body:has(.home-hero) .nav-container {
 body:has(.home-hero) .logo-image {
   filter: none;
 }
+
+/* Katalog page */
+.catalog-page .book-grid {
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 16px;
+}
+.catalog-page .book-card-link {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+.catalog-page .book-card-link:focus-visible {
+  outline: 3px solid var(--ochre);
+  outline-offset: 3px;
+}
+.catalog-page .book-card-link .book-cover {
+  height: 150px;
+  flex: 0 0 150px;
+}
+.catalog-page .book-card-link .book-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 12px;
+}
+.catalog-page .book-card-link .book-title {
+  font-size: 1rem;
+}
+.catalog-page .book-card-link .book-footer {
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 0.84rem;
+}
+.catalog-page .book-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 28px 0;
+  scroll-margin-top: 24px;
+}
+.catalog-page .book-pagination[hidden] {
+  display: none;
+}
+.catalog-page .book-pagination .tag:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.catalog-page .catalog-page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+.catalog-page .catalog-page-size select {
+  width: auto;
+  padding: 7px 28px 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg-card);
+  color: var(--color-text-main);
+}
+.catalog-page .catalog-search {
+  position: relative;
+  margin-bottom: 15px;
+}
+.catalog-page .catalog-search .search-input {
+  margin-bottom: 0;
+  padding-left: 42px;
+}
+.catalog-page .catalog-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  filter: brightness(0.55);
+  pointer-events: none;
+}
+.catalog-page .filter-panel .filter-tags {
+  flex-wrap: nowrap;
+  overflow: visible;
+  gap: 8px;
+  padding-bottom: 0;
+}
+.catalog-page .filter-panel .filter-tags .tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.catalog-page .book-footer .detail-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--terracotta);
+  border-radius: 999px;
+  background: var(--terracotta);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 5px 14px rgba(145, 74, 51, 0.18);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.catalog-page .book-footer .detail-link::after {
+  content: '→';
+  font-size: 1rem;
+  transition: transform 0.2s ease;
+}
+.catalog-page .book-footer .detail-link:hover {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  box-shadow: 0 8px 18px rgba(48, 39, 32, 0.2);
+  transform: translateY(-2px);
+}
+.catalog-page .book-footer .detail-link:hover::after {
+  transform: translateX(3px);
+}
+.catalog-page .book-footer .detail-link:focus-visible {
+  outline: 3px solid var(--ochre);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .catalog-page .filter-panel .filter-tags {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 480px) {
+  .catalog-page .book-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .catalog-page .book-card-link .book-cover {
+    height: 125px;
+    flex-basis: 125px;
+  }
+  .catalog-page .book-card-link .book-info {
+    padding: 10px;
+  }
+  .catalog-page .book-footer .detail-link {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+  }
+}
 body:has(.home-hero) .home-hero {
   padding-top: 0;
 }
@@ -2488,6 +2639,11 @@ body:has(.home-hero) .home-about-content .btn-primary {
 }
 body:has(.home-hero) .katalog-preview{
   background: #a36328;
+}
+body:has(.home-hero) .katalog-preview .section-header h2,
+body:has(.home-hero) .katalog-preview .section-header p,
+body:has(.home-hero) .katalog-preview .section-header .btn-outline {
+  color: #f8f5e8;
 }
 body:has(.home-hero) .katalog-preview .book-card {
   background: #f1e4cf;

@@ -15,38 +15,11 @@ $categories = array_unique(array_column($books, 2));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261202-katalog-filter-900">
+    <link rel="stylesheet" href="/css/style.css?v=20261203-katalog-search-icon">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
-    <style>
-        .book-grid { grid-template-columns:repeat(auto-fill, minmax(185px, 1fr)); gap:16px; }
-        .book-card-link { display:flex; flex-direction:column; cursor:pointer; }
-        .book-card-link:focus-visible { outline:3px solid var(--ochre); outline-offset:3px; }
-        .book-card-link .book-cover { height:150px; flex:0 0 150px; }
-        .book-card-link .book-info { display:flex; flex:1; flex-direction:column; padding:12px; }
-        .book-card-link .book-title { font-size:1rem; }
-        .book-card-link .book-footer { gap:8px; margin-top:auto; padding-top:16px; font-size:.84rem; }
-        .book-pagination { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:28px 0; }
-        .book-pagination[hidden] { display:none; }
-        .book-pagination .tag:disabled { cursor:not-allowed; opacity:.5; }
-        .book-pagination[aria-label] { scroll-margin-top:24px; }
-        .catalog-page-size { display:flex; align-items:center; gap:8px; margin-top:14px; color:var(--color-text-muted); font-size:.92rem; }
-        .catalog-page-size select { width:auto; padding:7px 28px 7px 10px; border:1px solid var(--color-border); border-radius:6px; background:var(--color-bg-card); color:var(--color-text-main); }
-        .filter-panel .filter-tags { flex-wrap:nowrap; overflow:visible; gap:8px; padding-bottom:0; }
-        .filter-panel .filter-tags .tag { flex:0 0 auto; white-space:nowrap; }
-        @media(max-width:900px) { .filter-panel .filter-tags { flex-wrap:wrap; } }
-        @media(max-width:480px) { .book-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .book-card-link .book-cover { height:125px; flex-basis:125px; } .book-card-link .book-info { padding:10px; } }
-    </style>
-    <style>
-        .book-footer .detail-link { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:9px 16px; border:1px solid var(--terracotta); border-radius:999px; background:var(--terracotta); color:#fff; font-size:.82rem; font-weight:700; letter-spacing:.02em; box-shadow:0 5px 14px rgba(145,74,51,.18); transition:transform .2s ease, background .2s ease, box-shadow .2s ease; }
-        .book-footer .detail-link::after { content:'→'; font-size:1rem; transition:transform .2s ease; }
-        .book-footer .detail-link:hover { background:var(--espresso); border-color:var(--espresso); box-shadow:0 8px 18px rgba(48,39,32,.2); transform:translateY(-2px); }
-        .book-footer .detail-link:hover::after { transform:translateX(3px); }
-        .book-footer .detail-link:focus-visible { outline:3px solid var(--ochre); outline-offset:3px; }
-        @media(max-width:480px) { .book-footer .detail-link { padding:8px 12px; font-size:.78rem; } }
-    </style>
 </head>
 
-<body>
+<body class="catalog-page">
     <!-- navbar -->
     <header class="navbar">
         <div class="container nav-container">
@@ -69,7 +42,10 @@ $categories = array_unique(array_column($books, 2));
 
         <!-- pencarian & filter kategori -->
         <div class="filter-panel">
-            <input type="text" id="search-input" class="search-input" placeholder="🔍 Cari judul buku atau penulis...">
+            <div class="catalog-search">
+                <img class="catalog-search-icon" src="/images/search-icon.svg" alt="" aria-hidden="true">
+                <input type="text" id="search-input" class="search-input" placeholder="Cari judul buku atau penulis...">
+            </div>
             <div class="filter-tags" id="filter-tags">
                 <button class="tag active" data-category="semua">Semua</button>
                 <?php foreach ($categories as $kategori): ?>
