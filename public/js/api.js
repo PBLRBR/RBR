@@ -54,16 +54,62 @@ function handleSessionUnauthorized(status, endpoint) {
     return showSessionExpired();
 }
 
+function renderAdminSessionWarning(seconds) {
+    const shouldShow = pageRole === 'admin' &&
+        Number.isInteger(seconds) && seconds > 0 && seconds <= 300;
+
+    let warning = document.getElementById('simart-session-warning');
+    if (!shouldShow) {
+        if (warning) warning.hidden = true;
+        return;
+    }
+
+    if (!warning) {
+        warning = document.createElement('p');
+        warning.id = 'simart-session-warning';
+        warning.setAttribute('role', 'status');
+        Object.assign(warning.style, {
+            position: 'fixed',
+            top: '16px',
+            right: '16px',
+            zIndex: '1000',
+            maxWidth: 'min(340px, calc(100vw - 32px))',
+            margin: '0',
+            padding: '12px 16px',
+            borderRadius: '10px',
+            background: '#fff1d6',
+            color: '#543414',
+        });
+        warning.textContent =
+            'Sesi admin akan berakhir dalam 5 menit atau kurang. Selesaikan pekerjaan yang sedang dibuka.';
+        document.body.append(warning);
+    }
+
+    warning.hidden = false;
+}
+
 async function checkSessionStatus() {
     if (!hadAuthenticatedPage || sessionExpiredShown || sessionProbeRunning || document.hidden) return;
     sessionProbeRunning = true;
     try {
         // Probe pasif: tidak memperpanjang last_activity_at di server.
-        const response = await fetch(apiUrl('auth/me.php'), {credentials:'same-origin', cache:'no-store'});
+        const response = await fetch(apiUrl('auth/me.php'), { credentials: 'same-origin', cache: 'no-store' });
         if (response.status === 401) { showSessionExpired(); return; }
         if (!response.ok) return;
         const result = await response.json();
-        if (result.success && (result.data === null || (pageUserId !== null && String(result.data.id_user) !== pageUserId) || (pageRole && result.data.role !== pageRole))) showSessionExpired();
+        if (result.success) {
+            const user = result.data;
+            const sessionChanged = user === null ||
+                (pageUserId !== null && String(user.id_user) !== pageUserId) ||
+                (pageRole && user.role !== pageRole);
+
+            if (sessionChanged) {
+                showSessionExpired();
+                return;
+            }
+
+            renderAdminSessionWarning(result.session_remaining_seconds);
+        }
     } catch {
         // Gangguan jaringan bukan bukti sesi berakhir.
     } finally { sessionProbeRunning = false; }
@@ -125,7 +171,7 @@ async function apiRequest(endpoint, options = {}) {
     async function send(retryToken = false) {
         const requestHeaders = {
             ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-            ...(pageUserId !== null && endpoint !== 'auth/login.php' ? {'X-SIMART-User': pageUserId} : {}),
+            ...(pageUserId !== null && endpoint !== 'auth/login.php' ? { 'X-SIMART-User': pageUserId } : {}),
             ...headers
         };
         if (mutatesData) {
@@ -182,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('pageshow', checkSessionStatus);
     }
     document.querySelectorAll('[data-logout]').forEach(button => button.addEventListener('click', async () => {
-        try { await apiRequest('auth/logout.php', {method:'POST'}); location.assign('/'); }
-        catch(error) { if (!error.sessionExpired) alert(error.message); }
+        try { await apiRequest('auth/logout.php', { method: 'POST' }); location.assign('/'); }
+        catch (error) { if (!error.sessionExpired) alert(error.message); }
     }));
 });
