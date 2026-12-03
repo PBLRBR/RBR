@@ -1,13 +1,27 @@
 <?php
 require_once __DIR__ . '/_data.php';
-$stories = json_decode(file_get_contents(__DIR__ . '/data/cerpen-ratna.json'), true) ?: [];
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-if ($id === false || $id === null || !isset($stories[$id])) {
+if ($id === false || $id === null || $id < 1) {
     http_response_code(404);
-    exit('Cerpen tidak ditemukan.');
+    exit('Karya tidak ditemukan.');
 }
-$story = $stories[$id];
-$pageTitle = $story['title'] . ' | Karya Bu Ratna';
+$stmt = db()->prepare(
+    'SELECT k.id_karya, k.judul_karya, k.tahun_publikasi, k.deskripsi,
+            k.isi_karya, k.id_kategori, c.nama_kategori
+     FROM karya k
+     LEFT JOIN kategori c ON c.id_kategori = k.id_kategori
+     WHERE k.id_karya = :id'
+);
+$stmt->execute(['id' => $id]);
+$work = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$work) {
+    http_response_code(404);
+    exit('Karya tidak ditemukan.');
+}
+$pageTitle = $work['judul_karya'] . ' | Karya Bu Ratna';
+$category = trim((string) ($work['nama_kategori'] ?? '')) ?: 'Karya';
+$description = trim((string) ($work['deskripsi'] ?? '')) ?: 'Baca karya lengkap dari arsip Rumah Budaya Ratna.';
+$paragraphs = preg_split('/\R\s*\R/u', trim((string) ($work['isi_karya'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -39,21 +53,24 @@ $pageTitle = $story['title'] . ' | Karya Bu Ratna';
 
         <section class="book-detail-layout story-detail-layout">
             <div class="book-detail-content">
-                <span class="category-badge">Cerpen</span>
+                <span class="category-badge"><?= esc($category) ?></span>
                 <p class="book-detail-eyebrow">Detail karya</p>
-                <h1><?= htmlspecialchars($story['title'], ENT_QUOTES, 'UTF-8') ?></h1>
+                <h1><?= esc($work['judul_karya']) ?></h1>
                 <p class="book-author">oleh Ratna Indraswari Ibrahim</p>
-                <p class="book-description">Baca cerpen lengkap dari arsip karya Ratna Indraswari Ibrahim yang dihimpun Rumah Budaya Ratna.</p>
+                <p class="book-description"><?= esc($description) ?></p>
                 <div class="book-facts">
-                    <div><span>Jenis karya</span><strong>Cerpen</strong></div>
+                    <div><span>Kategori</span><strong><?= esc($category) ?></strong></div>
+                    <?php if (!empty($work['tahun_publikasi'])): ?>
+                    <div><span>Tahun publikasi</span><strong><?= (int) $work['tahun_publikasi'] ?></strong></div>
+                    <?php endif; ?>
                     <div><span>Arsip</span><strong>Rumah Budaya Ratna</strong></div>
                 </div>
             </div>
         </section>
 
         <article class="story-full-text">
-            <h2><?= htmlspecialchars($story['title'], ENT_QUOTES, 'UTF-8') ?></h2>
-            <?php foreach ($story['paragraphs'] as $paragraph): ?>
+            <h2><?= esc($work['judul_karya']) ?></h2>
+            <?php foreach ($paragraphs as $paragraph): ?>
                 <p><?= nl2br(htmlspecialchars($paragraph, ENT_QUOTES, 'UTF-8')) ?></p>
             <?php endforeach; ?>
         </article>

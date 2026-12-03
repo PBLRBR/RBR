@@ -1,8 +1,14 @@
 <?php
 require_once __DIR__ . '/_data.php';
 $pageTitle = 'Karya Bu Ratna | SIMART';
-$storiesFile = __DIR__ . '/data/cerpen-ratna.json';
-$stories = json_decode(file_get_contents($storiesFile), true) ?: [];
+$stmt = db()->query(
+    'SELECT k.id_karya, k.judul_karya, k.tahun_publikasi, k.deskripsi,
+            k.isi_karya, k.id_kategori, c.nama_kategori
+     FROM karya k
+     LEFT JOIN kategori c ON c.id_kategori = k.id_kategori
+     ORDER BY k.id_karya DESC'
+);
+$works = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -35,27 +41,31 @@ $stories = json_decode(file_get_contents($storiesFile), true) ?: [];
     <main class="container page-content">
         <!-- hero -->
         <section class="editorial-hero">
-            <span class="eyebrow">Cerpen pilihan</span>
+            <span class="eyebrow">Arsip karya</span>
             <h1>Menelusuri dunia dalam cerita Ratna.</h1>
-            <p>Empat cerpen Ratna Indraswari Ibrahim dari arsip yang dihimpun Rumah Budaya Ratna. Pilih “Baca cerpen lengkap” untuk membuka ceritanya.</p>
+            </p> Arsip dari Karya Ratna. Pilih karya untuk membaca isi lengkapnya.</p>
         </section>
 
         <!-- daftar karya -->
         <div class="story-grid">
-            <?php foreach ($stories as $index => $story): ?>
+            <?php foreach ($works as $work): ?>
             <?php
-                $intro = $story['paragraphs'][0] ?? 'Baca cerpen lengkap karya Ratna Indraswari Ibrahim.';
-                preg_match('/^.{1,220}/us', $intro, $excerptMatch);
-                $excerpt = $excerptMatch[0] ?? $intro;
-                if (strlen($excerpt) < strlen($intro)) $excerpt .= '…';
+                $description = trim((string) ($work['deskripsi'] ?? ''));
+                if ($description === '') $description = trim((string) ($work['isi_karya'] ?? ''));
+                $excerpt = preg_match('/^.{1,220}/us', $description, $excerptMatch) ? $excerptMatch[0] : $description;
+                if ($excerpt !== $description) $excerpt .= '…';
+                $category = trim((string) ($work['nama_kategori'] ?? '')) ?: 'Karya';
             ?>
-            <a class="story-card story-card-link" href="/detail-karya.php?id=<?= $index ?>" aria-label="Baca cerpen: <?= htmlspecialchars($story['title'], ENT_QUOTES, 'UTF-8') ?>">
-                <span class="category-badge">Cerpen</span>
-                <h2><?= htmlspecialchars($story['title']) ?></h2>
+            <a class="story-card story-card-link" href="/detail-karya.php?id=<?= (int) $work['id_karya'] ?>" aria-label="Baca karya: <?= esc($work['judul_karya']) ?>">
+                <span class="category-badge"><?= esc($category) ?></span>
+                <h2><?= esc($work['judul_karya']) ?></h2>
                 <p><?= htmlspecialchars($excerpt, ENT_QUOTES, 'UTF-8') ?></p>
                 <span class="story-card-action" aria-hidden="true"><span class="story-card-chevron">&gt;</span></span>
             </a>
             <?php endforeach; ?>
+            <?php if (!$works): ?>
+                <p class="story-empty">Belum ada karya yang tersedia.</p>
+            <?php endif; ?>
         </div>
     </main>
 
