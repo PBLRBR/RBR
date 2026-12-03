@@ -69,7 +69,6 @@ if (!$event)
     <script src="/js/main.js?v=20261128-auth-modal"></script>
     <script src="/js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
     <script src="/js/phone-validation.js"></script>
-    <script src="/js/main.js?v=20261128-public-qa"></script>
 </body>
 
 </html>
