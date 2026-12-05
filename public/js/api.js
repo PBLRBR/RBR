@@ -17,15 +17,24 @@ function isPrivateSessionPage() {
     return ['/admin', '/admin/', '/admin/index.php', '/profil.php', '/riwayat.php'].includes(location.pathname);
 }
 
-function showSessionExpired() {
+function showSessionExpired(accountChanged = false) {
     if (sessionExpiredShown) return true;
     sessionExpiredShown = true;
     csrfTokenPromise = null;
 
-    const allowed = ['/', '/profil.php', '/riwayat.php', '/reservasi.php', '/admin/'];
+    const allowed = ['/', '/index.php', '/tentang.php', '/katalog.php', '/detail-buku.php', '/karya.php', '/detail-karya.php', '/kunjungan.php', '/infoevent.php', '/detail-event.php', '/profil.php', '/riwayat.php', '/reservasi.php', '/admin/'];
     const requested = new URLSearchParams(location.search).get('return_to');
     const current = location.pathname.startsWith('/admin') ? '/admin/' : location.pathname;
-    const target = allowed.includes(requested) ? requested : allowed.includes(current) ? current : '/';
+    const safeReturn = value => {
+        if (!value || !value.startsWith('/') || value.startsWith('//')) return null;
+        try {
+            const url = new URL(value, location.origin);
+            if (url.origin !== location.origin || !allowed.includes(url.pathname)) return null;
+            ['auth', 'next', 'return_to', 'session'].forEach(key => url.searchParams.delete(key));
+            return url.pathname + url.search;
+        } catch { return null; }
+    };
+    const target = safeReturn(requested) || safeReturn(current + location.search) || '/';
     const loginUrl = '/?' + new URLSearchParams({ auth: 'login', return_to: target });
 
     const dialog = document.createElement('dialog');
@@ -39,19 +48,35 @@ function showSessionExpired() {
         <button type="button" class="btn-primary">Masuk Kembali</button>`;
     const style = document.createElement('style');
     style.textContent = ` #simart-session-expired{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(90vw,400px);border:0;border-radius:16px;padding:28px;background:#faf7ee;color:#302820;text-align:center;font:inherit;box-shadow:0 12px 45px #0003}#simart-session-expired::backdrop{background:#28231fee}#simart-session-expired h2{font-size:1.4rem;margin:12px 0}#simart-session-expired p{line-height:1.5;margin:12px 0}#simart-session-expired button{width:100%;padding:12px;margin-top:8px;cursor:pointer;border:0;border-radius:8px;background:#b64f30;color:white;font:inherit;font-weight:600} @media print {body:has(#simart-session-expired[open]) > :not(#simart-session-expired){display:none!important}}`;
+    if (accountChanged) {
+        dialog.querySelector('h2').textContent = 'Sesi atau Akun Berubah';
+        dialog.querySelector('#simart-session-message').textContent = 'Akun pada browser ini telah berubah. Muat ulang halaman agar aktivitas menggunakan akun yang benar.';
+        dialog.querySelector('button').textContent = 'Muat Ulang Halaman';
+    }
+    document.getElementById('simart-session-warning')?.remove();
     document.head.append(style);
     document.body.append(dialog);
     dialog.addEventListener('cancel', event => event.preventDefault());
-    dialog.querySelector('button').addEventListener('click', () => location.replace(loginUrl));
+    dialog.querySelector('button').addEventListener('click', () => {
+        if (accountChanged) location.replace(safeReturn(location.pathname + location.search) || '/');
+        else location.replace(loginUrl);
+    });
     dialog.showModal();
     dialog.querySelector('button').focus();
     return true;
 }
 
-function handleSessionUnauthorized(status, endpoint) {
-    if (status !== 401 || String(endpoint).split('?')[0] === 'auth/login.php') return false;
-    if (!hadAuthenticatedPage) return false;
+function handleSessionUnauthorized(status, endpoint, code) {
+    if (status !== 401) return false;
+    if (code === 'SESSION_CHANGED') return showSessionExpired(true);
+    if (String(endpoint).split('?')[0] === 'auth/login.php' || !hadAuthenticatedPage) return false;
     return showSessionExpired();
+}
+
+function notifyAuthChange() {
+    // Tidak menyimpan token, password, atau identitas akun di localStorage.
+    try { localStorage.setItem('simart-auth-changed', String(Date.now())); }
+    catch { /* Probe berkala dan saat tab aktif tetap berjalan. */ }
 }
 
 function renderAdminSessionWarning(seconds) {
@@ -89,7 +114,7 @@ function renderAdminSessionWarning(seconds) {
 }
 
 async function checkSessionStatus() {
-    if (!hadAuthenticatedPage || sessionExpiredShown || sessionProbeRunning || document.hidden) return;
+    if (pageUserId === null || sessionExpiredShown || sessionProbeRunning || document.hidden) return;
     sessionProbeRunning = true;
     try {
         // Probe pasif: tidak memperpanjang last_activity_at di server.
@@ -99,12 +124,11 @@ async function checkSessionStatus() {
         const result = await response.json();
         if (result.success) {
             const user = result.data;
-            const sessionChanged = user === null ||
-                (pageUserId !== null && String(user.id_user) !== pageUserId) ||
-                (pageRole && user.role !== pageRole);
+            const currentUser = user ? String(user.id_user) : '0';
+            const sessionChanged = currentUser !== pageUserId || (pageRole && user?.role !== pageRole);
 
             if (sessionChanged) {
-                showSessionExpired();
+                showSessionExpired(currentUser !== '0');
                 return;
             }
 
@@ -171,7 +195,7 @@ async function apiRequest(endpoint, options = {}) {
     async function send(retryToken = false) {
         const requestHeaders = {
             ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-            ...(pageUserId !== null && endpoint !== 'auth/login.php' ? { 'X-SIMART-User': pageUserId } : {}),
+            ...(pageUserId !== null ? { 'X-SIMART-User': pageUserId } : {}),
             ...headers
         };
         if (mutatesData) {
@@ -198,12 +222,15 @@ async function apiRequest(endpoint, options = {}) {
             error.status = response.status;
             error.code = result.code;
             error.data = result.data;
-            error.sessionExpired = handleSessionUnauthorized(response.status, endpoint);
+            error.sessionExpired = handleSessionUnauthorized(response.status, endpoint, result.code);
             throw error;
         }
 
         // Logout menghancurkan session, jadi token lama tidak boleh digunakan lagi.
-        if (endpoint === 'auth/logout.php') csrfTokenPromise = null;
+        if (['auth/login.php', 'auth/logout.php', 'auth/reset_password.php'].includes(endpoint)) {
+            csrfTokenPromise = null;
+            notifyAuthChange();
+        }
         return result.data;
     }
 
@@ -216,16 +243,20 @@ async function apiRequest(endpoint, options = {}) {
 document.addEventListener('DOMContentLoaded', () => {
     hadAuthenticatedPage = Boolean(document.querySelector('[data-logout]')) || isPrivateSessionPage();
     const renderedUser = document.querySelector('[data-session-user]')?.dataset.sessionUser;
-    pageUserId = renderedUser && renderedUser !== '0' ? renderedUser : null;
+    pageUserId = typeof renderedUser === 'string' && /^\d+$/.test(renderedUser) ? renderedUser : null;
     pageRole = location.pathname.startsWith('/admin') ? 'admin' : null;
     if (new URLSearchParams(location.search).get('session') === 'expired' && !hadAuthenticatedPage) {
         showSessionExpired();
     }
-    if (hadAuthenticatedPage && isPrivateSessionPage()) {
+    if (pageUserId !== null && !sessionExpiredShown) {
         checkSessionStatus();
         window.setInterval(checkSessionStatus, 60000);
         document.addEventListener('visibilitychange', checkSessionStatus);
         window.addEventListener('pageshow', checkSessionStatus);
+        window.addEventListener('focus', checkSessionStatus);
+        window.addEventListener('storage', event => {
+            if (event.key === 'simart-auth-changed') checkSessionStatus();
+        });
     }
     document.querySelectorAll('[data-logout]').forEach(button => button.addEventListener('click', async () => {
         try { await apiRequest('auth/logout.php', { method: 'POST' }); location.assign('/'); }

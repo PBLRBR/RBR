@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/_cms.php";
+startAppSession();
 require_once __DIR__ . '/_data.php';
 $pageTitle = 'Katalog Buku | SIMART';
 $rows = db()->query('SELECT id_buku, judul, penulis, bisa_dijual, harga, stok, deskripsi, foto_sampul, COALESCE(nama_kategori, \'Tanpa Kategori\') AS nama_kategori FROM v_katalog_buku ORDER BY id_buku DESC')->fetchAll(PDO::FETCH_ASSOC);
