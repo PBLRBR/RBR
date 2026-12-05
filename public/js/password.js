@@ -12,12 +12,20 @@ document.addEventListener('DOMContentLoaded', () => {
         finally { if (button) button.disabled = false; }
     });
     const reset = document.getElementById('reset-password-form');
+    const resetWarning = document.getElementById('reset-warning');
+    const showResetWarning = (message) => {
+        if (!resetWarning) return;
+        resetWarning.textContent = message;
+        resetWarning.hidden = !message;
+    };
+    if (reset) reset.addEventListener('input', () => showResetWarning(''));
     if (reset) reset.addEventListener('submit', async (event) => {
         event.preventDefault();
         const token = new URLSearchParams(location.search).get('token');
-        if (!token) return alert('Tautan reset tidak valid.');
-        const [password, konfirmasi_password] = [...reset.querySelectorAll('input[type="password"]')].map(x => x.value);
-        if (password !== konfirmasi_password) return alert('Konfirmasi password tidak sesuai.');
+        showResetWarning('');
+        if (!token) return showResetWarning('Tautan reset tidak valid.');
+        const { password, konfirmasi_password } = Object.fromEntries(new FormData(reset));
+        if (password !== konfirmasi_password) return showResetWarning('Konfirmasi password tidak sesuai.');
         const button = event.currentTarget.querySelector('[type="submit"]');
         if (button?.disabled) return;
         if (button) button.disabled = true;
@@ -25,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
             await apiRequest('auth/reset_password.php',{method:'POST',body:{token,password,konfirmasi_password}});
             alert('Password berhasil diganti. Silakan login.');
             location.assign('/?auth=login');
-        } catch(error) { alert(error.message); }
+        } catch(error) { if (!error.sessionExpired) showResetWarning(error.message); }
         finally { if (button) button.disabled = false; }
     });
 });

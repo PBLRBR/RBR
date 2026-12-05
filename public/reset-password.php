@@ -11,6 +11,8 @@ $pageTitle = 'Reset Password | SIMART';
     <title><?= htmlspecialchars($pageTitle) ?></title>
     <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/password-visibility.css?v=<?= filemtime(__DIR__ . '/css/password-visibility.css') ?>">
+    <script defer src="/js/password-visibility.js?v=<?= filemtime(__DIR__ . '/js/password-visibility.js') ?>"></script>
 </head>
 
 <body>
@@ -18,9 +20,10 @@ $pageTitle = 'Reset Password | SIMART';
         <h1>Atur Password Baru</h1>
 
         <!-- form password baru -->
-        <form class="reservation-form" id="reset-password-form">
-            <div class="form-group"><label>Password baru</label><input type="password" minlength="8" required></div>
-            <div class="form-group"><label>Ulangi password</label><input type="password" minlength="8" required></div>
+        <form method="post" class="reservation-form" id="reset-password-form">
+            <p class="auth-warning" id="reset-warning" role="alert" hidden></p>
+            <div class="form-group"><label for="reset-password">Password baru</label><input id="reset-password" name="password" type="password" autocomplete="new-password" data-password-field minlength="8" required></div>
+            <div class="form-group"><label for="reset-confirmation">Ulangi password</label><input id="reset-confirmation" name="konfirmasi_password" type="password" autocomplete="new-password" data-password-field minlength="8" required></div>
             <button class="btn-primary" type="submit">Simpan password</button>
         </form>
         <p class="margin-top-30"><a href="/?auth=login">Kembali ke halaman masuk</a></p>

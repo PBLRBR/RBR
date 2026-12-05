@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/_cms.php";
+startAppSession();
 require_once __DIR__ . '/_data.php';
 function renderBookNotFound(): void {
     http_response_code(404);
