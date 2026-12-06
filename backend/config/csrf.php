@@ -30,6 +30,27 @@ function simartSessionExpiresAt(int $started, int $last, string $role): int
     return min($last + $idle, $started + $max);
 }
 
+function simartExpireSession(): void
+{
+    unset($_SESSION['user'], $_SESSION['login_at'], $_SESSION['last_activity_at'],
+        $_SESSION['auth_password_fingerprint'], $_SESSION['csrf_token']);
+    $_SESSION['session_expired'] = true;
+}
+
+// Fingerprint hanya disimpan di session server, tidak dikirim ke browser.
+function simartSessionAccountMatches(PDO $pdo): bool
+{
+    $fingerprint = $_SESSION['auth_password_fingerprint'] ?? null;
+    if (!is_string($fingerprint) || empty($_SESSION['user']['id_user'])) return false;
+
+    $stmt = $pdo->prepare('SELECT password, role FROM users WHERE id_user = :id');
+    $stmt->execute(['id' => $_SESSION['user']['id_user']]);
+    $account = $stmt->fetch(PDO::FETCH_ASSOC);
+    return is_array($account)
+        && hash_equals($fingerprint, hash('sha256', (string) $account['password']))
+        && $account['role'] === ($_SESSION['user']['role'] ?? null);
+}
+
 function simartSessionCheck(): void
 {
     if (!isset($_SESSION['user']))
@@ -43,11 +64,37 @@ function simartSessionCheck(): void
 
     if ($now >= simartSessionExpiresAt($started, $last, $role)) {
         // Hapus identitas autentikasi. Token CSRF anonim tetap bisa dipakai.
-        unset($_SESSION['user'], $_SESSION['login_at'], $_SESSION['last_activity_at']);
-        $_SESSION['session_expired'] = true;
+        simartExpireSession();
         return;
     }
 
+    // Session dari versi lama wajib login ulang sekali agar memiliki fingerprint.
+    if (!is_string($_SESSION['auth_password_fingerprint'] ?? null)) {
+        simartExpireSession();
+        return;
+    }
+    try {
+        $pdo = require __DIR__ . '/database.php';
+        if (!simartSessionAccountMatches($pdo)) {
+            simartExpireSession();
+            return;
+        }
+    } catch (Throwable $e) {
+        // Jangan izinkan aksi autentikasi jika identitas tidak bisa diverifikasi.
+        // Gangguan database bukan alasan untuk menghapus session yang masih valid.
+        error_log('SIMART session verification: ' . get_class($e));
+        http_response_code(503);
+        header('Cache-Control: no-store');
+        $path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+        if (is_string($path) && str_starts_with($path, '/api/')) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'message' => 'Verifikasi sesi sementara tidak tersedia. Coba lagi.']);
+        } else {
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Verifikasi sesi sementara tidak tersedia. Muat ulang halaman untuk mencoba lagi.';
+        }
+        exit;
+    }
     $_SESSION['login_at'] = $started;
     $_SESSION['last_activity_at'] = $last;
 }
@@ -99,7 +146,7 @@ function csrfRequireValid(): void
     // Optional stale-page guard; not a replacement for authentication/authorization.
     csrfStartSession();
     $pageUser = $_SERVER['HTTP_X_SIMART_USER'] ?? null;
-    if ($pageUser !== null && (!is_string($pageUser) || $pageUser !== (string) ($_SESSION['user']['id_user'] ?? ''))) {
+    if ($pageUser !== null && (!is_string($pageUser) || $pageUser !== (string) ($_SESSION['user']['id_user'] ?? 0))) {
         http_response_code(401);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');

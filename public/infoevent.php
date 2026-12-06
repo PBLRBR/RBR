@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/_cms.php";
+startAppSession();
 // Halaman Info Event (PHP + HTML dalam 1 file).
 $pageTitle = 'Info Event | SIMART';
 $events = require __DIR__ . '/_events.php';

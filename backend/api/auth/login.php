@@ -67,7 +67,8 @@ try {
     }
 
     session_regenerate_id(true);
-    unset($_SESSION['session_expired']);
+    unset($_SESSION['session_expired'], $_SESSION['csrf_token']);
+    $_SESSION['auth_password_fingerprint'] = hash('sha256', (string) $user['password']);
     $_SESSION['login_at'] = $_SESSION['last_activity_at'] = time();
     $_SESSION['user'] = [
         'id_user' => $user['id_user'],

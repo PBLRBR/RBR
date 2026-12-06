@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/_cms.php";
+startAppSession();
 // Halaman Tentang Kami (PHP + HTML dalam 1 file).
 $pageTitle = 'Tentang Kami | SIMART';
 
