@@ -59,8 +59,23 @@ foreach ($preview as $b) {
     <section id="tentang" class="tentang-section">
         <div class="container tentang-container">
             <div class="tentang-image">
-                <div class="profile-frame">
-                    <img src="<?= esc(cmsImage('home_profil')) ?>" alt="Suasana Rumah Budaya Ratna di kawasan Diponegoro, Malang" loading="lazy">
+                <div class="profile-frame about-slider" data-about-slider role="region" aria-roledescription="carousel" aria-label="Galeri Rumah Budaya Ratna">
+                    <div class="about-slider-track">
+                        <img class="about-slide is-active" src="<?= esc(cmsImage('home_profil')) ?>" alt="Suasana Rumah Budaya Ratna di kawasan Diponegoro, Malang" loading="lazy" aria-hidden="false">
+                        <img class="about-slide" src="/images/rbrfront.jpeg" alt="Tampak depan Rumah Budaya Ratna" loading="lazy" aria-hidden="true">
+                        <img class="about-slide" src="/images/halaman-rumah.png" alt="Kegiatan diskusi di halaman Rumah Budaya Ratna" loading="lazy" aria-hidden="true">
+                        <img class="about-slide" src="/images/ruang-anno.png" alt="Kegiatan bersama di ruang Rumah Budaya Ratna" loading="lazy" aria-hidden="true">
+                        <img class="about-slide" src="/images/ruang-diskusi.png" alt="Suasana membaca dan berdiskusi di Rumah Budaya Ratna" loading="lazy" aria-hidden="true">
+                    </div>
+                    <button class="about-slider-arrow about-slider-prev" type="button" aria-label="Gambar sebelumnya">&#10094;</button>
+                    <button class="about-slider-arrow about-slider-next" type="button" aria-label="Gambar berikutnya">&#10095;</button>
+                    <div class="about-slider-dots" aria-label="Pilih gambar">
+                        <button class="about-slider-dot is-active" type="button" aria-label="Tampilkan gambar 1" aria-current="true"></button>
+                        <button class="about-slider-dot" type="button" aria-label="Tampilkan gambar 2"></button>
+                        <button class="about-slider-dot" type="button" aria-label="Tampilkan gambar 3"></button>
+                        <button class="about-slider-dot" type="button" aria-label="Tampilkan gambar 4"></button>
+                        <button class="about-slider-dot" type="button" aria-label="Tampilkan gambar 5"></button>
+                    </div>
                 </div>
             </div>
             <div class="tentang-content home-about-content">
@@ -117,7 +132,7 @@ foreach ($preview as $b) {
                 <div class="ruang-card">
                     <div class="ruang-image"><img src="<?= esc(cmsRoomImage($room)) ?>" alt="Foto <?= esc($room['nama_tempat']) ?>" loading="lazy" onerror="this.onerror=null;this.src='/images/book-placeholder.svg'"><span><?= esc($room['nama_tempat']) ?></span></div>
                     <div class="ruang-info">
-                        <span class="capacity-tag">👥 <?= (int)$room['kapasitas'] ?> Orang</span>
+                        <span class="capacity-tag"><img class="capacity-icon" src="/images/IconPerson.svg" alt="" aria-hidden="true"> <?= (int)$room['kapasitas'] ?> Orang</span>
                         <p><?= esc($room['deskripsi'] ?? '') ?></p>
                     </div>
                 </div>
@@ -137,5 +152,6 @@ foreach ($preview as $b) {
     <script src="/js/main.js?v=20261128-auth-modal"></script>
     <script src="/js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
     <script src="/js/phone-validation.js"></script>
+    <script src="/js/about-slider.js?v=<?= filemtime(__DIR__ . '/js/about-slider.js') ?>"></script>
 </body>
 </html>
