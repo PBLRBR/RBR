@@ -36,14 +36,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (options.max) input.maxLength = options.max;
         if (options.required) input.required = true;
         if (options.type === 'number') { input.min = '1'; input.max = '100000'; input.step = '1'; }
+        if (options.multiline) label.className = 'cms-wide';
         label.append(input); form.append(label); return input;
     }
     function selector(items, value, onChange) {
+        const wrap = el('label','Bagian yang diedit',{className:'cms-selector'});
         const select = el('select',null,{'ariaLabel':'Pilih bagian yang ingin diedit'});
         items.forEach(([id,title])=>select.append(el('option',title,{value:String(id)})));
         if (items.some(([id])=>String(id)===String(value))) select.value = String(value);
         select.addEventListener('change',()=>{selected=select.value;onChange();});
-        return select;
+        wrap.append(select);
+        wrap.select = select;
+        return wrap;
     }
     function fileField(form) {
         const label = el('label','Unggah gambar baru (JPG, PNG, WebP; maksimal 2 MB)');
@@ -66,14 +70,17 @@ document.addEventListener('DOMContentLoaded', () => {
         select.value = current == null ? '' : String(current);
         const preview = el('img',null,{className:'cms-preview',alt:'Preview gambar'});
         function showPreview() { const m = data.media.find(m=>String(m.id_media)===select.value); preview.src = m?.url || '/images/book-placeholder.svg'; preview.alt=m?.alt_text||'Preview gambar'; }
-        label.append(select);form.append(label,preview);select.addEventListener('change',showPreview);showPreview();
-        const file = fileField(form);
+        const box = el('div',null,{className:'cms-image-box cms-wide'});
+        label.append(select);box.append(label,preview);form.append(box);select.addEventListener('change',showPreview);showPreview();
+        const file = fileField(box);
         file.addEventListener('change',()=>{select.required=!allowEmpty&&!file.files.length;});
-        form.append(el('p','Pilih gambar yang sudah tersedia atau unggah gambar baru. Gambar baru akan digunakan setelah perubahan disimpan.',{className:'cms-hint'}));
+        box.append(el('p','Pilih gambar yang sudah tersedia atau unggah gambar baru. Gambar baru akan digunakan setelah perubahan disimpan.',{className:'cms-hint'}));
         return async () => file.files.length ? (await upload(file.files[0])).id : (select.value || null);
     }
     function saveForm(form, action, buttonLabel='Simpan perubahan') {
-        form.append(el('button',buttonLabel,{type:'submit',className:'btn-primary'}));
+        const actions = el('div',null,{className:'cms-actions cms-wide'});
+        actions.append(el('button',buttonLabel,{type:'submit',className:'btn-primary'}));
+        form.append(actions);
         form.addEventListener('submit',async event=>{
             event.preventDefault();if(busy)return;
             setBusy(true);say('Menyimpan...');
@@ -90,22 +97,23 @@ document.addEventListener('DOMContentLoaded', () => {
             for(const [key,label] of Object.entries(data.setting_fields)) {
                 values[key]=field(form,label,data.settings[key],{multiline:key==='deskripsi_footer'||key==='maps_embed',max:key==='maps_embed'||key==='deskripsi_footer'?2000:255,required:!['email_kontak','jam_operasional','instagram','maps_embed'].includes(key)});
             }
-            form.append(el('p','Nomor reservasi adalah tujuan WhatsApp setelah pengajuan. Google Maps: gunakan URL embed resmi, bukan seluruh kode iframe.',{className:'cms-hint'}));
+            form.append(el('p','Nomor reservasi adalah tujuan WhatsApp setelah pengajuan. Google Maps: gunakan URL embed resmi, bukan seluruh kode iframe.',{className:'cms-hint cms-wide'}));
             saveForm(form,()=>apiRequest(endpoint,{method:'POST',body:{action:'settings',values:Object.fromEntries(Object.entries(values).map(([k,v])=>[k,v.value]))}}));
         } else if(group==='Ruangan') {
             if(!data.rooms.length){fields.append(el('p','Tidak ada ruangan pada database.'));return;}
-            const sel=selector(data.rooms.map(r=>[r.id_tempat,`${r.nama_tempat} (${r.status})`]),selected,render);fields.append(sel);selected=sel.value;
+            const sel=selector(data.rooms.map(r=>[r.id_tempat,`${r.nama_tempat} (${r.status})`]),selected,render);fields.append(sel);selected=sel.select.value;
             const r=data.rooms.find(r=>String(r.id_tempat)===selected);
             const nama=field(form,'Nama ruangan',r.nama_tempat,{max:100,required:true});
             const desc=field(form,'Deskripsi',r.deskripsi,{max:5000,multiline:true});
             const cap=field(form,'Kapasitas (orang)',r.kapasitas,{type:'number',required:true});
             const image=imageEditor(form,r.id_media,true);
-            form.append(el('p','Nama dan kapasitas digunakan pada reservasi; perubahan nama juga tampil pada riwayat lama. Status aktif ruangan dan jadwal tidak diubah.',{className:'cms-hint'}));
+            form.append(el('p','Nama dan kapasitas digunakan pada reservasi; perubahan nama juga tampil pada riwayat lama. Status aktif ruangan dan jadwal tidak diubah.',{className:'cms-hint cms-wide'}));
             saveForm(form,async()=>apiRequest(endpoint,{method:'POST',body:{action:'room',id_tempat:r.id_tempat,nama_tempat:nama.value,deskripsi:desc.value,kapasitas:cap.value,id_media:await image()}}));
         } else if(group==='Media') {
+            form.className='cms-upload-form';
             const file=fileField(form);file.required=true;
             const alt=field(form,'Deskripsi gambar (opsional)','',{max:255});
-            saveForm(form,()=>upload(file.files[0],alt.value),'Unggah gambar');fields.append(form);
+            saveForm(form,()=>upload(file.files[0],alt.value),'Unggah gambar');fields.append(el('h3','Unggah gambar baru',{className:'cms-section-title'}),form,el('h3','Pustaka gambar',{className:'cms-section-title'}));
             const grid=el('div',null,{className:'cms-media-grid'});
             for(const m of data.media){
                 const card=el('article',null,{className:'cms-media-card'});
@@ -122,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             const blocks=data.blocks.filter(b=>b.halaman===group);
             if(!blocks.length){fields.append(el('p','Tidak ada bagian konten.'));return;}
-            const sel=selector(blocks.map(b=>[b.kode_konten,b.label]),selected,render);fields.append(sel);selected=sel.value;
+            const sel=selector(blocks.map(b=>[b.kode_konten,b.label]),selected,render);fields.append(sel);selected=sel.select.value;
             const b=blocks.find(b=>b.kode_konten===selected);
             const title=b.has_title?field(form,'Judul',b.judul,{max:255,required:true}):null;
             const subtitle=b.has_subtitle?field(form,'Teks tambahan',b.subjudul,{max:255,required:true}):null;
