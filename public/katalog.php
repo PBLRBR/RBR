@@ -3,7 +3,9 @@ require_once __DIR__ . "/_cms.php";
 startAppSession();
 require_once __DIR__ . '/_data.php';
 $pageTitle = 'Katalog Buku | SIMART';
-$rows = db()->query('SELECT id_buku, judul, penulis, bisa_dijual, harga, stok, deskripsi, foto_sampul, COALESCE(nama_kategori, \'Tanpa Kategori\') AS nama_kategori FROM v_katalog_buku ORDER BY id_buku DESC')->fetchAll(PDO::FETCH_ASSOC);
+$rows = db()->query("SELECT id_buku, judul, penulis, bisa_dijual, harga, stok, deskripsi, foto_sampul, COALESCE(nama_kategori, 'Tanpa Kategori') AS nama_kategori
+    FROM v_katalog_buku
+    ORDER BY CASE WHEN NULLIF(BTRIM(foto_sampul), '') IS NULL THEN 1 ELSE 0 END, id_buku DESC")->fetchAll(PDO::FETCH_ASSOC);
 $books = [];
 foreach ($rows as $r) {
     $books[(int)$r['id_buku']] = [$r['judul'], $r['penulis'], $r['nama_kategori'], boolPg($r['bisa_dijual']) ? 'dijual' : 'koleksi', (float)($r['harga'] ?? 0), $r['deskripsi'] ?? '', $r['foto_sampul'], $r['stok']];
