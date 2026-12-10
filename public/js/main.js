@@ -252,6 +252,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const render = () => {
             days.replaceChildren();
             title.textContent = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(month);
+            const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
+            const scheduleItems = document.querySelectorAll('#approved-schedule-list [data-schedule-date]');
+            let hasSchedule = false;
+            scheduleItems.forEach(item => {
+                item.hidden = !item.dataset.scheduleDate.startsWith(monthKey);
+                if (!item.hidden) hasSchedule = true;
+            });
+            const emptySchedule = document.getElementById('approved-schedule-empty');
+            if (emptySchedule) emptySchedule.hidden = hasSchedule;
             previousMonthButton.disabled = month <= minMonth;
             const first = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
             const total = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
