@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/_cms.php";
+require_once __DIR__ . '/_icons.php';
 startAppSession();
 require_once __DIR__ . '/_data.php';
 $pageTitle = 'Karya Bu Ratna | SIMART';
@@ -19,8 +20,8 @@ $works = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
-    <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/style.css?v=20261210-karya-chevron">
+    <link rel="stylesheet" href="/css/responsive.css?v=20261210-karya-chevron">
 </head>
 
 <body>
@@ -62,7 +63,7 @@ $works = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <span class="category-badge"><?= esc($category) ?></span>
                 <h2><?= esc($work['judul_karya']) ?></h2>
                 <p><?= htmlspecialchars($excerpt, ENT_QUOTES, 'UTF-8') ?></p>
-                <span class="story-card-action" aria-hidden="true"><span class="story-card-chevron">&gt;</span></span>
+                <span class="story-card-action" aria-hidden="true"><span class="story-card-chevron"><?= icon('chevron_right') ?></span></span>
             </a>
             <?php endforeach; ?>
             <?php if (!$works): ?>

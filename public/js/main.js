@@ -190,17 +190,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!pagination) return;
             pagination.replaceChildren();
+            pagination.classList.add('simart-pager');
             pagination.hidden = pageCount <= 1;
             if (pageCount <= 1) return;
 
             const addPageButton = (label, page, { current = false, disabled = false, ariaLabel = label } = {}) => {
                 const button = document.createElement('button');
                 button.type = 'button';
-                button.className = `tag${current ? ' active' : ''}`;
+                if (current) {
+                    button.classList.add('active');
+                    button.setAttribute('aria-current', 'page');
+                }
                 button.textContent = label;
                 button.disabled = disabled;
                 button.setAttribute('aria-label', ariaLabel);
-                if (current) button.setAttribute('aria-current', 'page');
                 button.addEventListener('click', () => {
                     currentPage = page;
                     filterBooks();
@@ -208,21 +211,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 pagination.append(button);
             };
-            addPageButton('Sebelumnya', currentPage - 1, { disabled: currentPage === 1, ariaLabel: 'Halaman sebelumnya' });
-            const startPage = Math.max(1, currentPage - 2);
-            const endPage = Math.min(pageCount, currentPage + 2);
-            if (startPage > 1) {
-                addPageButton('1', 1, { current: currentPage === 1, ariaLabel: 'Halaman 1' });
-                if (startPage > 2) pagination.append(document.createTextNode('…'));
-            }
-            for (let page = startPage; page <= endPage; page++) {
-                addPageButton(String(page), page, { current: currentPage === page, ariaLabel: `Halaman ${page}` });
-            }
-            if (endPage < pageCount) {
-                if (endPage < pageCount - 1) pagination.append(document.createTextNode('…'));
-                addPageButton(String(pageCount), pageCount, { current: currentPage === pageCount, ariaLabel: `Halaman ${pageCount}` });
-            }
-            addPageButton('Berikutnya', currentPage + 1, { disabled: currentPage === pageCount, ariaLabel: 'Halaman berikutnya' });
+            const pageNumbers = [...new Set([1, pageCount, currentPage - 1, currentPage, currentPage + 1])]
+                .filter(page => page >= 1 && page <= pageCount)
+                .sort((a, b) => a - b);
+            let previousPageNumber = 0;
+            addPageButton('‹', currentPage - 1, { disabled: currentPage === 1, ariaLabel: 'Halaman sebelumnya' });
+            pageNumbers.forEach(page => {
+                if (page - previousPageNumber > 1) {
+                    const gap = document.createElement('span');
+                    gap.className = 'simart-pager-gap';
+                    gap.textContent = '…';
+                    gap.setAttribute('aria-hidden', 'true');
+                    pagination.append(gap);
+                }
+                addPageButton(String(page), page, { current: page === currentPage, ariaLabel: `Halaman ${page}` });
+                previousPageNumber = page;
+            });
+            addPageButton('›', currentPage + 1, { disabled: currentPage === pageCount, ariaLabel: 'Halaman berikutnya' });
         };
         searchInput.addEventListener('input', () => { currentPage = 1; filterBooks(); });
         pageSizeSelect?.addEventListener('change', () => { currentPage = 1; filterBooks(); });

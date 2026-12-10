@@ -544,6 +544,10 @@
   font-weight: 600;
   text-decoration: none;
 }
+.book-back-link .icon {
+  width: 20px;
+  height: 20px;
+}
 
 .book-detail-layout {
   display: grid;
