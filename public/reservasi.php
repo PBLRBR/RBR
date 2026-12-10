@@ -19,8 +19,8 @@ $approved = $kalender->fetchAll(PDO::FETCH_ASSOC);
 $bookedDates = array_values(array_unique(array_column($approved, 'tanggal_acara')));
 
 $schedule = [];
-foreach (array_slice($approved, 0, 12) as $r)
-    $schedule[] = [$r['nama_tempat'], $r['nama_acara'], substr($r['jam_mulai'], 0, 5) . '–' . substr($r['jam_selesai'], 0, 5) . ' (' . $r['tanggal_acara'] . ')'];
+foreach ($approved as $r)
+    $schedule[] = [$r['nama_tempat'], $r['nama_acara'], $r['tanggal_acara'], substr($r['jam_mulai'], 0, 5) . '–' . substr($r['jam_selesai'], 0, 5) . ' (' . $r['tanggal_acara'] . ')'];
 $rooms = cmsPublicRooms($pdo);
 ?>
 <!DOCTYPE html>
@@ -76,10 +76,11 @@ $rooms = cmsPublicRooms($pdo);
                 </div>
                 <div class="schedule-info-box">
                     <h4>Jadwal yang Disetujui:</h4>
-                    <ul>
-                        <?php foreach ($schedule as [$ruang, $acara, $jam]): ?>
-                        <li><strong><?= htmlspecialchars($ruang) ?>:</strong> <?= htmlspecialchars($acara) ?> (<?= $jam ?>)</li>
+                    <ul id="approved-schedule-list">
+                        <?php foreach ($schedule as [$ruang, $acara, $tanggal, $jam]): ?>
+                        <li data-schedule-date="<?= htmlspecialchars($tanggal, ENT_QUOTES, 'UTF-8') ?>"><strong><?= htmlspecialchars($ruang) ?>:</strong> <?= htmlspecialchars($acara) ?> (<?= $jam ?>)</li>
                         <?php endforeach; ?>
+                        <li id="approved-schedule-empty" hidden>Belum ada jadwal disetujui pada bulan ini.</li>
                     </ul>
                 </div>
             </div>
@@ -148,7 +149,7 @@ $rooms = cmsPublicRooms($pdo);
     <?php require __DIR__ . '/_footer.php'; ?>
     <?php require __DIR__ . '/_auth-modal.php'; ?>
     <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script>
-    <script src="/js/main.js?v=20261128-auth-modal"></script>
+    <script src="/js/main.js?v=20261210-approved-month-schedule"></script>
     <script src="/js/reservasi.js?v=<?= filemtime(__DIR__ . '/js/reservasi.js') ?>"></script>
     <script src="/js/phone-validation.js"></script>
     <script src="/js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
