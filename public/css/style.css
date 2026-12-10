@@ -1762,8 +1762,8 @@ body:has(.home-hero) .logo-image {
   outline-offset: 3px;
 }
 .catalog-page .book-card-link .book-cover {
-  height: 150px;
-  flex: 0 0 150px;
+  height: 220px;
+  flex: 0 0 220px;
 }
 .catalog-page .book-card-link .book-info {
   display: flex;
@@ -1772,13 +1772,20 @@ body:has(.home-hero) .logo-image {
   padding: 12px;
 }
 .catalog-page .book-card-link .book-title {
-  font-size: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.catalog-page .book-card-link .category-badge {
+  font-size: 0.68rem;
+}
+.catalog-page .book-card-link .author {
+  font-size: 0.82rem;
 }
 .catalog-page .book-card-link .book-footer {
   gap: 8px;
   margin-top: auto;
   padding-top: 16px;
-  font-size: 0.84rem;
+  font-size: 0.76rem;
 }
 .catalog-page .book-pagination {
   display: flex;
@@ -1886,8 +1893,8 @@ body:has(.home-hero) .logo-image {
     gap: 12px;
   }
   .catalog-page .book-card-link .book-cover {
-    height: 125px;
-    flex-basis: 125px;
+    height: 165px;
+    flex-basis: 165px;
   }
   .catalog-page .book-card-link .book-info {
     padding: 10px;

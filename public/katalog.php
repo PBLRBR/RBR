@@ -19,7 +19,7 @@ $categories = array_unique(array_column($books, 2));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261203-katalog-search-icon">
+    <link rel="stylesheet" href="/css/style.css?v=20261210-larger-covers-smaller-text">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
 </head>
 
