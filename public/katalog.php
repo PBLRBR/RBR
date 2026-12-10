@@ -19,7 +19,7 @@ $categories = array_unique(array_column($books, 2));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261210-larger-covers-smaller-text">
+    <link rel="stylesheet" href="/css/style.css?v=20261210-admin-pager">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
 </head>
 
@@ -98,7 +98,7 @@ $categories = array_unique(array_column($books, 2));
     <?php require __DIR__ . '/_footer.php'; ?>
     <?php require __DIR__ . '/_auth-modal.php'; ?>
     <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/js/api.js') ?>"></script>
-    <script src="/js/main.js?v=20261202-katalog-pagination-v2"></script>
+    <script src="/js/main.js?v=20261210-admin-pager"></script>
     <script src="/js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
     <script src="/js/phone-validation.js"></script>
 </body>
