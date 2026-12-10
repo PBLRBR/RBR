@@ -862,6 +862,11 @@ body {
   align-items: center;
   margin-bottom: 15px;
 }
+.calendar-header .calendar-nav-arrow .icon {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
 
 .calendar-weekdays,
 .calendar-days {
@@ -1566,9 +1571,13 @@ h4 {
   font-weight: 700;
 }
 .story-card-chevron {
-  display: inline-block;
-  transform: rotate(90deg);
-  transform-origin: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.story-card-chevron .icon {
+  width: 20px;
+  height: 20px;
 }
 .story-card .story-mark {
   color: var(--terracotta);
@@ -1799,9 +1808,47 @@ body:has(.home-hero) .logo-image {
 .catalog-page .book-pagination[hidden] {
   display: none;
 }
-.catalog-page .book-pagination .tag:disabled {
+.catalog-page .book-pagination button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid #e7d8ce;
+  border-radius: 999px;
+  background: #fffaf6;
+  color: #8f3e27;
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.catalog-page .book-pagination button:hover:not(:disabled):not(.active) {
+  background: #f6e4d9;
+  border-color: #b44f32;
+  color: #8f3e27;
+}
+.catalog-page .book-pagination button:focus-visible {
+  outline: 2px solid #8f3e27;
+  outline-offset: 3px;
+}
+.catalog-page .book-pagination button.active,
+.catalog-page .book-pagination button[aria-current="page"],
+.catalog-page .book-pagination button.active:hover {
+  background: #b44f32;
+  border-color: #b44f32;
+  color: #fff;
+}
+.catalog-page .book-pagination button:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
-  opacity: 0.5;
+}
+.catalog-page .book-pagination .simart-pager-gap {
+  color: #705c51;
+  padding: 0 2px;
 }
 .catalog-page .catalog-page-size {
   display: flex;
@@ -2945,6 +2992,261 @@ body:has(.home-hero) .profile-frame .about-slide.is-active {
 @media (prefers-reduced-motion: reduce) {
   body:has(.home-hero) .profile-frame .about-slide {
     transition: none;
+  }
+}
+
+/* Reservasi ruang */
+.reservation-page .page-content {
+  padding-top: clamp(28px, 4vw, 52px);
+  padding-bottom: 56px;
+}
+.reservation-page .page-content > h2 {
+  margin-bottom: 8px;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  letter-spacing: -0.025em;
+}
+.reservation-page .page-content > .subtitle {
+  max-width: 720px;
+  margin-bottom: 28px;
+  line-height: 1.65;
+}
+.reservation-page .reservation-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr);
+  gap: 24px;
+}
+.reservation-page .calendar-section,
+.reservation-page .form-section {
+  min-width: 0;
+}
+.reservation-page .calendar-card,
+.reservation-page .reservation-form,
+.reservation-page .schedule-info-box {
+  border: 1px solid #eadfd4;
+  border-radius: 18px;
+  background: #fffdf9;
+  box-shadow: 0 12px 32px rgba(59, 43, 31, 0.07);
+}
+.reservation-page .calendar-card,
+.reservation-page .reservation-form {
+  padding: clamp(20px, 2.5vw, 30px);
+}
+.reservation-page .calendar-header {
+  margin-bottom: 22px;
+}
+.reservation-page .calendar-header h3 {
+  margin: 0;
+  color: #342a24;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+}
+.reservation-page .calendar-header .calendar-nav-arrow {
+  display: inline-grid;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e7d8ce;
+  border-radius: 50%;
+  background: #fffaf6;
+  color: #8f3e27;
+}
+.reservation-page .calendar-header .calendar-nav-arrow:hover:not(:disabled) {
+  border-color: #b44f32;
+  background: #f6e4d9;
+}
+.reservation-page .calendar-header .calendar-nav-arrow .icon {
+  width: 20px;
+  height: 20px;
+}
+.reservation-page .calendar-weekdays span {
+  padding: 0 0 10px;
+  color: #89776a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.reservation-page .calendar-days span {
+  display: grid;
+  width: min(100%, 42px);
+  aspect-ratio: 1;
+  place-items: center;
+  margin: 3px auto;
+  padding: 0;
+  border-radius: 50%;
+  color: #493c33;
+  font-size: 0.88rem;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.reservation-page .calendar-days span:not(.is-past):hover {
+  background: #f6e4d9;
+  color: #8f3e27;
+}
+.reservation-page .calendar-days span.has-event {
+  background: #f7e6d9;
+  color: #98472d;
+  box-shadow: inset 0 0 0 1px #e8c9b6;
+  font-weight: 700;
+}
+.reservation-page .calendar-days span.selected,
+.reservation-page .calendar-days span.selected:hover {
+  background: #b44f32;
+  color: #fff;
+  box-shadow: none;
+}
+.reservation-page .calendar-days span.is-past {
+  color: #b9aea5;
+}
+.reservation-page .calendar-legend {
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f0e7df;
+  color: #76685d;
+  font-size: 0.78rem;
+}
+.reservation-page .dot.available {
+  background: #d8d0c8;
+}
+.reservation-page .dot.booked {
+  background: #b44f32;
+}
+.reservation-page .schedule-info-box {
+  margin-top: 18px;
+  padding: 22px 24px;
+}
+.reservation-page .schedule-info-box h4 {
+  margin: 0 0 10px;
+  color: #342a24;
+  font-size: 1rem;
+}
+.reservation-page #approved-schedule-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reservation-page #approved-schedule-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid #f0e7df;
+  color: #74665c;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.reservation-page #approved-schedule-list li:last-child {
+  border-bottom: 0;
+}
+.reservation-page #approved-schedule-list li strong {
+  color: #49382e;
+}
+.reservation-page #approved-schedule-list li[hidden] {
+  display: none;
+}
+.reservation-page .reservation-form {
+  max-width: none;
+}
+.reservation-page .reservation-form > h3 {
+  margin: 0 0 6px;
+  color: #342a24;
+  font-size: 1.35rem;
+}
+.reservation-page .reservation-form > .subtitle {
+  margin: 0 0 22px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.reservation-page .reservation-form > .subtitle a {
+  color: #98472d;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.reservation-page .reservation-login-notice {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid #eed7c7;
+  border-radius: 10px;
+  background: #fff7ef;
+  color: #7e4931;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.reservation-page .form-group {
+  margin-bottom: 18px;
+}
+.reservation-page .form-group label {
+  margin-bottom: 7px;
+  color: #493c33;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+.reservation-page .form-group input,
+.reservation-page .form-group select,
+.reservation-page .form-group textarea {
+  min-height: 44px;
+  border: 1px solid #e2d8cf;
+  border-radius: 10px;
+  background: #fff;
+  color: #342a24;
+  font: inherit;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.reservation-page .form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.reservation-page .form-group input:focus,
+.reservation-page .form-group select:focus,
+.reservation-page .form-group textarea:focus {
+  border-color: #b44f32;
+  box-shadow: 0 0 0 3px rgba(180, 79, 50, 0.12);
+  outline: none;
+}
+.reservation-page .room-choice-list {
+  gap: 8px;
+}
+.reservation-page .room-choice-button {
+  min-height: 48px;
+  padding: 11px 14px;
+  border-color: #e7d8ce;
+  border-radius: 10px;
+  background: #fffaf6;
+}
+.reservation-page .room-choice-button:hover,
+.reservation-page .room-choice-button:focus-visible,
+.reservation-page .room-choice-button[aria-pressed="true"] {
+  border-color: #b44f32;
+  background: #fff4eb;
+  box-shadow: 0 0 0 3px rgba(180, 79, 50, 0.1);
+}
+.reservation-page .room-choice-button[aria-pressed="true"] span:first-child {
+  color: #8f3e27;
+  font-weight: 700;
+}
+.reservation-page .reservation-form button[type="submit"] {
+  min-height: 48px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+@media (max-width: 850px) {
+  .reservation-page .reservation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .reservation-page .page-content {
+    padding-bottom: 36px;
+  }
+  .reservation-page .calendar-card,
+  .reservation-page .reservation-form {
+    padding: 18px;
+  }
+  .reservation-page .calendar-days span {
+    width: min(100%, 38px);
+    font-size: 0.82rem;
+  }
+  .reservation-page .schedule-info-box {
+    padding: 18px;
   }
 }
 

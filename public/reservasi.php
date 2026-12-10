@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/_cms.php";
+require_once __DIR__ . '/_icons.php';
 require_once __DIR__ . '/_data.php';
 startAppSession();
 $pageTitle = 'Reservasi Ruang | SIMART';
@@ -31,11 +32,11 @@ $rooms = cmsPublicRooms($pdo);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261201-room-choice">
+    <link rel="stylesheet" href="/css/style.css?v=20261210-reservation-polish">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
 </head>
 
-<body>
+<body class="reservation-page">
     <!-- navbar (tampilan anggota, dummy) -->
     <header class="navbar">
         <div class="container nav-container">
@@ -61,9 +62,9 @@ $rooms = cmsPublicRooms($pdo);
             <div class="calendar-section">
                 <div class="calendar-card">
                     <div class="calendar-header">
-                        <button id="prev-month" class="btn-sm btn-secondary">&lt;</button>
+                        <button type="button" id="prev-month" class="btn-sm btn-secondary calendar-nav-arrow" aria-label="Bulan sebelumnya"><?= icon('chevron_left') ?></button>
                         <h3 id="calendar-month-year"></h3>
-                        <button id="next-month" class="btn-sm btn-secondary">&gt;</button>
+                        <button type="button" id="next-month" class="btn-sm btn-secondary calendar-nav-arrow" aria-label="Bulan berikutnya"><?= icon('chevron_right') ?></button>
                     </div>
                     <div class="calendar-weekdays">
                         <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
