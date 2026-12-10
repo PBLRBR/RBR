@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/_cms.php";
+require_once __DIR__ . '/_icons.php';
 startAppSession();
 require_once __DIR__ . '/_data.php';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -32,8 +33,8 @@ $paragraphs = preg_split('/\R\s*\R/u', trim((string) ($work['isi_karya'] ?? ''))
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
-    <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/style.css?v=20261210-karya-chevron">
+    <link rel="stylesheet" href="/css/responsive.css?v=20261210-karya-chevron">
 </head>
 <body>
     <header class="navbar">
@@ -51,7 +52,7 @@ $paragraphs = preg_split('/\R\s*\R/u', trim((string) ($work['isi_karya'] ?? ''))
     </header>
 
     <main class="container page-content">
-        <a href="/karya.php" class="book-back-link">← <span>Kembali ke karya</span></a>
+        <a href="/karya.php" class="book-back-link"><?= icon('chevron_left') ?><span>Kembali ke karya</span></a>
 
         <section class="book-detail-layout story-detail-layout">
             <div class="book-detail-content">

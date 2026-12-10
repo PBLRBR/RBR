@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/_cms.php";
+require_once __DIR__ . '/_icons.php';
 startAppSession();
 require_once __DIR__ . '/_data.php';
 function renderBookNotFound(): void {
@@ -13,7 +14,7 @@ function renderBookNotFound(): void {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Buku tidak ditemukan | SIMART</title>
         <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
-        <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
+        <link rel="stylesheet" href="/css/responsive.css?v=20261210-book-back-chevron">
     </head>
     <body>
         <header class="navbar">
@@ -24,7 +25,7 @@ function renderBookNotFound(): void {
             </div>
         </header>
         <main class="container page-content">
-            <a href="/katalog.php" class="book-back-link">← <span>Kembali ke katalog</span></a>
+            <a href="/katalog.php" class="book-back-link"><?= icon('chevron_left') ?><span>Kembali ke katalog</span></a>
             <section class="editorial-hero">
                 <span class="eyebrow">Katalog buku</span>
                 <h1>Buku tidak ditemukan.</h1>
@@ -63,7 +64,7 @@ $pageTitle = $judul . ' | SIMART';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
     <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
-    <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/responsive.css?v=20261210-book-back-chevron">
 </head>
 
 <body>
@@ -84,7 +85,7 @@ $pageTitle = $judul . ' | SIMART';
     </header>
 
     <main class="container page-content">
-        <a href="/katalog.php" class="book-back-link">← <span>Kembali ke katalog</span></a>
+        <a href="/katalog.php" class="book-back-link"><?= icon('chevron_left') ?><span>Kembali ke katalog</span></a>
 
         <!-- detail buku -->
         <section class="book-detail-layout">
