@@ -1,16 +1,155 @@
-.cms-panel { background: #fff; border: 1px solid #e0d8ce; border-radius: 12px; padding: 20px; color: #302820; }
-.cms-tabs { display:flex; flex-wrap:wrap; gap:8px; }
-.cms-tab[aria-pressed="true"] { background:#50362a; color:white; }
-.cms-panel form { display:grid; gap:14px; max-width:850px; margin:18px 0; }
-.cms-panel label { display:grid; gap:6px; font-weight:600; }
-.cms-panel input:not([type="file"]),.cms-panel textarea,.cms-panel select { width:100%; max-width:100%; box-sizing:border-box; padding:10px; border:1px solid #c8bfb5; border-radius:6px; background:#fff; color:#302820; font:inherit; }
-.cms-panel textarea { min-height:100px; resize:vertical; }
-.cms-panel input[type="file"] { max-width:100%; }
-.cms-panel img { object-fit:contain; width:100%; height:145px; background:#f6f2ed; border-radius:6px; }
-.cms-panel .cms-preview { max-width:300px; }
-.cms-panel .cms-media-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
-.cms-panel .cms-media-card { min-width:0; border:1px solid #e0d8ce; border-radius:8px; padding:10px; display:grid; gap:8px; overflow-wrap:anywhere; }
-.cms-panel .cms-hint { color:#64594e; font-size:.9rem; }
-#cms-status { margin:14px 0; overflow-wrap:anywhere; }
-#cms-status[data-error="true"] { color:#a32222; }
-.cms-panel button:disabled { opacity:.55; cursor:not-allowed; }
+/* Kelola Website (CMS) */
+.cms-panel {
+    background: var(--color-bg-card, #fff);
+    border: 1px solid var(--color-border, #e2ddd3);
+    border-radius: 12px;
+    padding: 20px;
+    color: var(--color-text-main, #302820);
+}
+
+/* Tab bagian: gaya sama dengan .master-tabs */
+.cms-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--color-border, #e2ddd3);
+    border-radius: 10px;
+    background: var(--color-bg-muted, #ece7de);
+}
+.cms-tab {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--color-text-muted, #64594e);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+.cms-tab:hover:not(:disabled) { color: var(--color-primary, #b85434); }
+.cms-tab[aria-pressed="true"] {
+    background: var(--color-primary, #b85434);
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(43, 38, 35, .18);
+}
+.cms-tab:focus-visible { outline: 2px solid #8f3e27; outline-offset: 2px; }
+
+/* Baris status + muat ulang */
+.cms-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border, #e2ddd3);
+    border-radius: 8px;
+    background: var(--color-bg-muted, #f6f2ed);
+}
+#cms-status { margin: 0; flex: 1 1 240px; font-size: .9rem; overflow-wrap: anywhere; }
+#cms-status[data-error="true"] { color: #a32222; font-weight: 600; }
+
+/* Pemilih bagian konten */
+.cms-selector { display: grid; gap: 6px; max-width: 420px; margin-bottom: 16px; font-weight: 600; }
+
+/* Form: 2 kolom di layar lebar */
+.cms-panel form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    max-width: 960px;
+    margin: 0 0 8px;
+}
+.cms-panel form .cms-wide { grid-column: 1 / -1; }
+.cms-panel label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+.cms-panel input:not([type="file"]),
+.cms-panel textarea,
+.cms-panel select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d6cdc2;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--color-text-main, #302820);
+    font: inherit;
+    font-weight: 400;
+}
+.cms-panel input:focus-visible,
+.cms-panel textarea:focus-visible,
+.cms-panel select:focus-visible {
+    outline: 2px solid var(--color-primary, #b85434);
+    outline-offset: 1px;
+    border-color: var(--color-primary, #b85434);
+}
+.cms-panel textarea { min-height: 120px; resize: vertical; }
+.cms-panel input[type="file"] { max-width: 100%; font-weight: 400; font-size: .85rem; }
+
+/* Kotak gambar */
+.cms-image-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+    gap: 12px 20px;
+    align-items: start;
+    padding: 16px;
+    border: 1px dashed #d6cdc2;
+    border-radius: 10px;
+    background: #fbf9f6;
+}
+.cms-image-box > label:first-child { grid-column: 1; }
+.cms-image-box > .cms-preview { grid-column: 2; grid-row: 1 / span 3; }
+.cms-image-box > label:not(:first-child),
+.cms-image-box > .cms-hint { grid-column: 1; }
+.cms-panel img {
+    display: block;
+    width: 100%;
+    object-fit: contain;
+    background: #f6f2ed;
+    border-radius: 8px;
+}
+.cms-panel .cms-preview { height: 180px; max-width: 260px; border: 1px solid var(--color-border, #e2ddd3); }
+
+.cms-actions { display: flex; justify-content: flex-end; padding-top: 4px; }
+
+/* Media */
+.cms-section-title { margin: 20px 0 12px; font-size: 1rem; }
+.cms-section-title:first-child { margin-top: 0; }
+.cms-upload-form { max-width: 640px; }
+.cms-upload-form > * { grid-column: 1 / -1; }
+.cms-panel .cms-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.cms-panel .cms-media-card {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--color-border, #e2ddd3);
+    border-radius: 10px;
+    background: #fff;
+    overflow-wrap: anywhere;
+    font-size: .85rem;
+}
+.cms-panel .cms-media-card img { height: 130px; }
+.cms-panel .cms-media-card small { color: var(--color-text-muted, #64594e); }
+.cms-panel .cms-media-card button { justify-self: stretch; }
+
+.cms-panel .cms-hint { margin: 0; color: #64594e; font-size: .85rem; line-height: 1.5; }
+.cms-panel > .cms-hint { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--color-border, #e2ddd3); }
+.cms-panel button:disabled { opacity: .55; cursor: not-allowed; }
+
+@media (max-width: 720px) {
+    .cms-panel { padding: 14px; }
+    .cms-tabs { flex-wrap: nowrap; overflow-x: auto; }
+    .cms-tab { white-space: nowrap; }
+    .cms-panel form { grid-template-columns: minmax(0, 1fr); }
+    .cms-image-box { grid-template-columns: minmax(0, 1fr); }
+    .cms-image-box > .cms-preview,
+    .cms-image-box > label,
+    .cms-image-box > .cms-hint { grid-column: 1; grid-row: auto; }
+    .cms-actions .btn-primary { width: 100%; }
+}

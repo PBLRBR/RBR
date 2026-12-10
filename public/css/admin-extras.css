@@ -6,26 +6,32 @@
 #transaction-popup .popup-actions,
 #book-detail-popup .popup-actions { margin-top: 20px; }
 
-/* Pagination seragam */
-.simart-pager-wrap { margin-top: 16px; }
-.simart-pager { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
+/* Pagination seragam: identik dengan .rsv-pagination (Reservasi Ruang) */
+.simart-pager-wrap { margin: 20px 0 8px; }
+.simart-pager { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
+.simart-pager-wrap .simart-pager { margin: 0; }
 .simart-pager button,
 .simart-pager a,
 .simart-pager .is-disabled {
-    min-width: 34px; height: 34px; padding: 0 10px;
-    display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid var(--color-border); border-radius: 6px;
-    background: var(--color-bg-card); color: var(--color-text-main);
-    font-size: .85rem; text-decoration: none; cursor: pointer; transition: all .2s;
+    display: inline-grid; place-items: center;
+    min-width: 40px; height: 40px; padding: 0 8px; box-sizing: border-box;
+    border: 1px solid #e7d8ce; border-radius: 999px;
+    background: #fffaf6; color: #8f3e27;
+    font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1;
+    text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s;
 }
-.simart-pager button:hover:not(:disabled),
-.simart-pager a:hover { border-color: var(--color-primary); color: var(--color-primary); }
-.simart-pager .active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-text-light); }
-.simart-pager .active:hover { color: var(--color-text-light) !important; }
+.simart-pager button:hover:not(:disabled):not(.active),
+.simart-pager a:hover { background: #f6e4d9; border-color: #b44f32; color: #8f3e27; }
+.simart-pager button:focus-visible,
+.simart-pager a:focus-visible { outline: 2px solid #8f3e27; outline-offset: 3px; }
+.simart-pager .active,
+.simart-pager [aria-current="page"],
+.simart-pager .active:hover { background: #b44f32; border-color: #b44f32; color: #fff !important; }
 .simart-pager button:disabled,
 .simart-pager .is-disabled { opacity: .4; cursor: not-allowed; }
-.simart-pager-gap { color: var(--color-text-muted); padding: 0 2px; }
-.simart-pager-info { font-size: .8rem; color: var(--color-text-muted); margin-right: 8px; }
+.simart-pager-gap { color: #705c51; padding: 0 2px; }
+.simart-pager-info { flex-basis: 100%; text-align: center; font-size: .8rem; color: #705c51; margin: 0 0 2px; }
+.simart-pager .icon { width: 18px; height: 18px; margin: 0; }
 
 /* Footer tabel (tombol lihat data lengkap + pagination) */
 .table-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
