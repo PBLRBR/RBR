@@ -5,10 +5,14 @@ startAppSession();
 $pageTitle = 'Rumah Budaya Ratna | SIMART';
 $pdo = db();
 $rooms = cmsPublicRooms($pdo);
-$preview = $pdo->query('SELECT judul, penulis, bisa_dijual, harga, stok, foto_sampul, COALESCE(nama_kategori, \'Koleksi\') AS kategori FROM v_katalog_buku ORDER BY id_buku DESC LIMIT 4')->fetchAll(PDO::FETCH_ASSOC);
+$preview = $pdo->query("SELECT id_buku, judul, penulis, bisa_dijual, harga, stok, foto_sampul, COALESCE(nama_kategori, 'Koleksi') AS kategori
+    FROM v_katalog_buku
+    WHERE NULLIF(BTRIM(foto_sampul), '') IS NOT NULL
+    ORDER BY id_buku DESC
+    LIMIT 4")->fetchAll(PDO::FETCH_ASSOC);
 $books = [];
 foreach ($preview as $b) {
-    $books[] = [$b['judul'], $b['penulis'], $b['kategori'], boolPg($b['bisa_dijual']) ? (float)$b['harga'] : 0, (int)($b['stok'] ?? 0), $b['foto_sampul'] ?? null];
+    $books[] = [(int)$b['id_buku'], $b['judul'], $b['penulis'], $b['kategori'], boolPg($b['bisa_dijual']) ? 'dijual' : 'koleksi', (float)($b['harga'] ?? 0), (int)($b['stok'] ?? 0), $b['foto_sampul']];
 }
 ?>
 <!DOCTYPE html>
@@ -18,7 +22,7 @@ foreach ($preview as $b) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261201-room-choice">
+    <link rel="stylesheet" href="/css/style.css?v=20261215-home-catalog-cards">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
 </head>
 
@@ -98,8 +102,8 @@ foreach ($preview as $b) {
                 <a href="/katalog.php" class="btn-outline">Lihat Semua Buku &rarr;</a>
             </div>
             <div class="book-grid">
-                <?php foreach ($books as [$judul, $penulis, $kategori, $harga, $stok, $fotoSampul]): ?>
-                <div class="book-card">
+                <?php foreach ($books as [$id, $judul, $penulis, $kategori, $jenis, $harga, $stok, $fotoSampul]): ?>
+                <article class="book-card book-card-link home-book-card" tabindex="0" role="link" aria-label="Lihat detail buku: <?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?>" onclick="window.location.href='/detail-buku.php?id=<?= $id ?>'" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href='/detail-buku.php?id=<?= $id ?>'; }">
                     <div class="book-cover<?= $fotoSampul ? ' has-image' : '' ?>">
                         <?php if ($fotoSampul): ?>
                             <img onerror="this.onerror=null;this.src='/images/book-placeholder.svg'" src="<?= htmlspecialchars($fotoSampul, ENT_QUOTES, 'UTF-8') ?>" alt="Sampul buku <?= htmlspecialchars($judul, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
@@ -107,14 +111,13 @@ foreach ($preview as $b) {
                     </div>
                     <div class="book-info">
                         <span class="category-badge"><?= esc($kategori) ?></span>
-                        <h3><?= htmlspecialchars($judul) ?></h3>
+                        <h3 class="book-title"><?= htmlspecialchars($judul) ?></h3>
                         <p class="author"><?= htmlspecialchars($penulis) ?></p>
                         <div class="book-footer">
-                            <span class="price"><?= $harga > 0 ? 'Rp ' . number_format($harga, 0, ',', '.') : 'Koleksi baca' ?></span>
-                            <span class="stock">Stok: <?= $stok ?></span>
+                            <span class="price"><?= $jenis === 'dijual' ? ($stok > 0 ? 'Rp ' . number_format($harga, 0, ',', '.') . ' · Stok ' . $stok : 'Habis') : 'Koleksi baca' ?></span>
                         </div>
                     </div>
-                </div>
+                </article>
                 <?php endforeach; ?>
             </div>
         </div>
