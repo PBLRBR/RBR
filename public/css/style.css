@@ -1766,11 +1766,24 @@ body:has(.home-hero) .logo-image {
   flex-direction: column;
   cursor: pointer;
 }
+.katalog-preview .home-book-card {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
 .catalog-page .book-card-link:focus-visible {
   outline: 3px solid var(--ochre);
   outline-offset: 3px;
 }
+.katalog-preview .home-book-card:focus-visible {
+  outline: 3px solid var(--ochre);
+  outline-offset: 3px;
+}
 .catalog-page .book-card-link .book-cover {
+  height: 220px;
+  flex: 0 0 220px;
+}
+.katalog-preview .home-book-card .book-cover {
   height: 220px;
   flex: 0 0 220px;
 }
@@ -1780,17 +1793,39 @@ body:has(.home-hero) .logo-image {
   flex-direction: column;
   padding: 12px;
 }
+.katalog-preview .home-book-card .book-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 12px;
+}
 .catalog-page .book-card-link .book-title {
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.katalog-preview .home-book-card .book-title {
   font-size: 0.9rem;
   line-height: 1.35;
 }
 .catalog-page .book-card-link .category-badge {
   font-size: 0.68rem;
 }
+.katalog-preview .home-book-card .category-badge {
+  font-size: 0.68rem;
+}
 .catalog-page .book-card-link .author {
   font-size: 0.82rem;
 }
+.katalog-preview .home-book-card .author {
+  font-size: 0.82rem;
+}
 .catalog-page .book-card-link .book-footer {
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 0.76rem;
+}
+.katalog-preview .home-book-card .book-footer {
   gap: 8px;
   margin-top: auto;
   padding-top: 16px;
