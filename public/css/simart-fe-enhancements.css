@@ -1,11 +1,16 @@
 /* SIMART FE bundle: small additions for modal details, navigation and printing. */
+/* Area info user di topbar admin: item sejajar & boleh turun baris */
 .admin-topbar .admin-user-info { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+/* Daftar detail (dl) di popup detail buku/transaksi: label kiri, nilai kanan */
 .admin-details { display:grid; gap:8px; margin:10px 0 20px; }
 .admin-details > div { display:grid; grid-template-columns:130px minmax(0,1fr); gap:12px; border-bottom:1px solid var(--color-border,#ddd); padding:7px 0; }
 .admin-details dt { color:var(--color-text-muted,#777); }
 .admin-details dd { overflow-wrap:anywhere; font-weight:600; }
+/* Tabel item di popup transaksi selebar popup */
 #transaction-popup .data-table { width:100%; }
+/* HP: label dan nilai detail ditumpuk */
 @media (max-width: 600px) { .admin-details > div { grid-template-columns:1fr; gap:2px; } }
+/* Cetak struk: sembunyikan semua kecuali popup transaksi, tampilkan sebagai halaman biasa */
 @media print {
   .admin-topbar,.admin-container, .popup-overlay:not(#transaction-popup),
   #transaction-popup .popup-actions,#transaction-popup .popup-close { display:none !important; }

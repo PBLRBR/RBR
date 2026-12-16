@@ -1,19 +1,28 @@
+// cms-admin.js - Editor "Kelola Website" (CMS) di halaman admin.
+// Semua data diambil/disimpan lewat API cms/kelola.php.
 document.addEventListener('DOMContentLoaded', () => {
+    // Ambil elemen utama; bila panel CMS tidak ada di halaman, hentikan
     const root = document.getElementById('cms-editor');
     if (!root) return;
-    const fields = document.getElementById('cms-fields');
-    const status = document.getElementById('cms-status');
-    const tabs = [...root.querySelectorAll('[data-cms-group]')];
+    const fields = document.getElementById('cms-fields');   // area form yang digambar ulang
+    const status = document.getElementById('cms-status');   // baris pesan status
+    const tabs = [...root.querySelectorAll('[data-cms-group]')]; // tombol sub-tab (Beranda, Tentang, dst)
     const reload = document.getElementById('cms-reload');
     const endpoint = 'cms/kelola.php';
+    // data = isi dari server; group = sub-tab aktif; selected = bagian yang dipilih; busy = sedang proses
     let data = null, group = 'Beranda', selected = '', busy = false;
+
+    // Pembuat elemen singkat: el('tag', 'teks', {properti})
     const el = (tag, text, props = {}) => {
         const node = document.createElement(tag);
         if (text !== null) node.textContent = text;
         Object.assign(node, props);
         return node;
     };
+    // Tampilkan pesan status (error = true -> merah lewat CSS)
     function say(message, error = false) { status.textContent = message; status.dataset.error = String(error); }
+    // Kunci/buka semua tombol & input saat proses berjalan (cegah klik ganda).
+    // Status disabled awal diingat di data-cms-was-disabled agar bisa dipulihkan.
     function setBusy(value) {
         busy = value;
         root.querySelectorAll('button,input,select,textarea').forEach(node => {
@@ -21,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (node.dataset.cmsWasDisabled !== undefined) { node.disabled = node.dataset.cmsWasDisabled === 'true'; delete node.dataset.cmsWasDisabled; }
         });
     }
+    // Ambil seluruh data CMS dari server lalu gambar ulang
     async function load(message = 'Data website siap diedit.') {
         if (busy) return;
         setBusy(true); say('Memuat data...');
@@ -28,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
         catch (error) { data = null; say(error.message, true); }
         finally { setBusy(false); render(); }
     }
+    // Tambah 1 kolom form (input / textarea) ke dalam form, lalu kembalikan elemen inputnya
     function field(form, name, value, options = {}) {
         const label = el('label', name);
         const input = el(options.multiline ? 'textarea' : 'input', null);
@@ -39,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (options.multiline) label.className = 'cms-wide';
         label.append(input); form.append(label); return input;
     }
+    // Dropdown pemilih bagian yang diedit; onChange dipanggil saat pilihan berubah
     function selector(items, value, onChange) {
         const wrap = el('label','Bagian yang diedit',{className:'cms-selector'});
         const select = el('select',null,{'ariaLabel':'Pilih bagian yang ingin diedit'});
@@ -49,11 +61,13 @@ document.addEventListener('DOMContentLoaded', () => {
         wrap.select = select;
         return wrap;
     }
+    // Input unggah file gambar (hanya JPG/PNG/WebP)
     function fileField(form) {
         const label = el('label','Unggah gambar baru (JPG, PNG, WebP; maksimal 2 MB)');
         const input = el('input',null,{type:'file',accept:'image/jpeg,image/png,image/webp'});
         label.append(input);form.append(label);return input;
     }
+    // Unggah gambar: baca file jadi base64 lalu kirim ke API (maks 2 MB)
     async function upload(file, alt = '') {
         if (!file || file.size>2097152 || file.size<1) throw new Error('Pilih gambar maksimal 2 MB.');
         const encoded = await new Promise((resolve,reject)=>{
@@ -62,6 +76,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         return apiRequest(endpoint,{method:'POST',body:{action:'upload',nama_file:file.name,alt_text:alt,base64:encoded}});
     }
+    // Blok pilih gambar (dropdown pustaka + preview + unggah baru).
+    // Mengembalikan fungsi async yang menghasilkan id_media final saat form disimpan.
     function imageEditor(form, current, allowEmpty = false) {
         const label = el('label','Gambar yang digunakan');
         const select = el('select',null,{required:!allowEmpty});
@@ -77,6 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
         box.append(el('p','Pilih gambar yang sudah tersedia atau unggah gambar baru. Gambar baru akan digunakan setelah perubahan disimpan.',{className:'cms-hint'}));
         return async () => file.files.length ? (await upload(file.files[0])).id : (select.value || null);
     }
+    // Tambah tombol simpan ke form + proses submit: jalankan "action", lalu muat ulang data
     function saveForm(form, action, buttonLabel='Simpan perubahan') {
         const actions = el('div',null,{className:'cms-actions cms-wide'});
         actions.append(el('button',buttonLabel,{type:'submit',className:'btn-primary'}));
@@ -88,11 +105,13 @@ document.addEventListener('DOMContentLoaded', () => {
             catch(error){say(error.message,true);setBusy(false);}
         });
     }
+    // Gambar isi panel sesuai sub-tab aktif (group)
     function render() {
         tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.cmsGroup===group)));
         fields.replaceChildren(); if(!data)return;
         const form = el('form',null);
         if (group==='Kontak') {
+            // --- Sub-tab Kontak: pengaturan website (nama, alamat, WA, email, Instagram, Maps, dll) ---
             const values = {};
             for(const [key,label] of Object.entries(data.setting_fields)) {
                 values[key]=field(form,label,data.settings[key],{multiline:key==='deskripsi_footer'||key==='maps_embed',max:key==='maps_embed'||key==='deskripsi_footer'?2000:255,required:!['email_kontak','jam_operasional','instagram','maps_embed'].includes(key)});
@@ -100,6 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
             form.append(el('p','Nomor reservasi adalah tujuan WhatsApp setelah pengajuan. Google Maps: gunakan URL embed resmi, bukan seluruh kode iframe.',{className:'cms-hint cms-wide'}));
             saveForm(form,()=>apiRequest(endpoint,{method:'POST',body:{action:'settings',values:Object.fromEntries(Object.entries(values).map(([k,v])=>[k,v.value]))}}));
         } else if(group==='Ruangan') {
+            // --- Sub-tab Ruangan: edit nama, deskripsi, kapasitas, foto ruangan ---
             if(!data.rooms.length){fields.append(el('p','Tidak ada ruangan pada database.'));return;}
             const sel=selector(data.rooms.map(r=>[r.id_tempat,`${r.nama_tempat} (${r.status})`]),selected,render);fields.append(sel);selected=sel.select.value;
             const r=data.rooms.find(r=>String(r.id_tempat)===selected);
@@ -110,6 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
             form.append(el('p','Nama dan kapasitas digunakan pada reservasi; perubahan nama juga tampil pada riwayat lama. Status aktif ruangan dan jadwal tidak diubah.',{className:'cms-hint cms-wide'}));
             saveForm(form,async()=>apiRequest(endpoint,{method:'POST',body:{action:'room',id_tempat:r.id_tempat,nama_tempat:nama.value,deskripsi:desc.value,kapasitas:cap.value,id_media:await image()}}));
         } else if(group==='Media') {
+            // --- Sub-tab Media: unggah gambar baru + pustaka gambar (bisa dihapus bila tidak dipakai) ---
             form.className='cms-upload-form';
             const file=fileField(form);file.required=true;
             const alt=field(form,'Deskripsi gambar (opsional)','',{max:255});
@@ -119,6 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const card=el('article',null,{className:'cms-media-card'});
                 card.append(el('img',null,{src:m.url,alt:m.alt_text||m.nama_file,loading:'lazy'}),el('strong',m.nama_file),el('span',`${Math.ceil(Number(m.ukuran_file)/1024)} KB · ${m.mime_type}`));
                 const used=[true,1,'1','t','true'].includes(m.dipakai);
+                // Gambar bawaan / yang sedang dipakai tidak boleh dihapus
                 if(m.asset_path||used)card.append(el('small',m.asset_path?'Gambar bawaan (tidak dapat dihapus)':'Sedang digunakan'));
                 else {const del=el('button','Hapus gambar',{type:'button',className:'btn-secondary'});del.addEventListener('click',async()=>{
                     if(busy||!confirm('Hapus gambar ini?'))return;setBusy(true);
@@ -128,6 +150,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             fields.append(grid);return;
         } else {
+            // --- Sub-tab halaman (Beranda/Tentang/Katalog/Karya/Reservasi/Identitas): edit blok konten ---
+            // Kolom judul/subjudul/deskripsi/gambar hanya muncul jika blok tersebut memilikinya
             const blocks=data.blocks.filter(b=>b.halaman===group);
             if(!blocks.length){fields.append(el('p','Tidak ada bagian konten.'));return;}
             const sel=selector(blocks.map(b=>[b.kode_konten,b.label]),selected,render);fields.append(sel);selected=sel.select.value;
@@ -140,8 +164,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         fields.append(form);
     }
+    // Klik sub-tab: ganti group lalu gambar ulang
     tabs.forEach(t=>t.addEventListener('click',()=>{if(!busy){group=t.dataset.cmsGroup;selected='';render();}}));
     reload.addEventListener('click',()=>load());
+    // Muat data saat tab "Kelola Website" pertama kali dibuka (atau bila URL berhash #cms)
     document.querySelector('[data-tab="cms"]')?.addEventListener('click',()=>{if(!data)load();});
     if(location.hash==='#cms')load();
 });

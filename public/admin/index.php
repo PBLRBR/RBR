@@ -1,19 +1,24 @@
 <?php
-  $rsvStart = hrtime(true);
-  require_once __DIR__ . '/../_data.php';
-require_once __DIR__ . '/../_icons.php';
-  requireAppUser(true);
+  // ===== index.php (Admin): halaman utama dashboard admin =====
+  // Alur: cek login admin -> ambil data dari DB (reservasi, buku, transaksi) -> render HTML.
+  $rsvStart = hrtime(true); // penanda waktu (untuk pengukuran performa Server-Timing)
+  require_once __DIR__ . '/../_data.php';   // helper: db(), esc(), requireAppUser(), dll
+require_once __DIR__ . '/../_icons.php';    // helper icon() untuk ikon SVG inline
+  requireAppUser(true); // true = wajib admin; selain admin diarahkan ke halaman login
 
   $rsvBeforeDb = hrtime(true);
-  $pdo = db();
+  $pdo = db(); // koneksi database
   $rsvAfterDb = hrtime(true);
   $pageTitle = 'Admin Dashboard | SIMART RBR';
-  $h = fn($v) => esc($v);
-  $rp = fn($n) => 'Rp ' . number_format((float)$n, 0, ',', '.');
+  // --- Helper tampilan ---
+  $h = fn($v) => esc($v);                                        // escape HTML (anti-XSS)
+  $rp = fn($n) => 'Rp ' . number_format((float)$n, 0, ',', '.');  // format Rupiah
   $hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
   $bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  // Ubah tanggal "2026-12-16" menjadi "Rabu, 16 Desember 2026"
   $tglLabel = fn($d) => $hari[date('w', strtotime($d))] . ', ' . date('j', strtotime($d)) . ' ' . $bulan[date('n', strtotime($d))-1] . ' ' . date('Y', strtotime($d));
 
+  // --- Filter status reservasi: kunci URL -> nilai di database ---
   $rsvFilters = [
       'pending' => 'menunggu',
       'approved' => 'disetujui',
@@ -21,28 +26,35 @@ require_once __DIR__ . '/../_icons.php';
       'all' => null,
   ];
 
+  // Ambil filter dari URL (?rsv_status=...); nilai tak dikenal jatuh ke 'pending'
   $rsvFilter = $_GET['rsv_status'] ?? 'pending';
   if (!is_string($rsvFilter) || !array_key_exists($rsvFilter, $rsvFilters)) {
       $rsvFilter = 'pending';
   }
 
+  // Pagination: 10 kartu per halaman, nomor halaman minimal 1
   $rsvPerPage = 10;
   $rsvPage = filter_var($_GET['rsv_page'] ?? 1, FILTER_VALIDATE_INT, [
       'options' => ['min_range' => 1],
   ]) ?: 1;
 
+  // Kata kunci pencarian reservasi
   $rsvSearch = $_GET['rsv_q'] ?? '';
   $rsvSearch = is_string($rsvSearch) ? trim($rsvSearch) : '';
 
+  // --- Bangun query reservasi secara dinamis ---
   $from = ' FROM reservasi r JOIN tempat t ON r.id_tempat = t.id_tempat';
-  $conditions = [];
-  $params = [];
+  $conditions = []; // daftar syarat WHERE
+  $params = [];     // nilai yang diikat ke query (prepared statement)
 
+  // Syarat status (kecuali filter "Semua")
   if ($rsvFilter !== 'all') {
       $conditions[] = 'r.status_reservasi = :status';
       $params['status'] = $rsvFilters[$rsvFilter];
   }
 
+  // Syarat pencarian: acara / penanggung jawab / ruangan dengan kata yang DIAWALI keyword
+  // (~* = regex PostgreSQL tak peka huruf besar-kecil, \m = awal kata)
   if ($rsvSearch !== '') {
       $conditions[] = "(
           r.nama_acara ~* :agenda
@@ -50,7 +62,7 @@ require_once __DIR__ . '/../_icons.php';
           OR t.nama_tempat ~* :ruangan
       )";
 
-      $pattern = '\m' . preg_quote($rsvSearch);
+      $pattern = '\m' . preg_quote($rsvSearch); // preg_quote: input user tidak dianggap regex
       $params['agenda'] = $pattern;
       $params['pemohon'] = $pattern;
       $params['ruangan'] = $pattern;
@@ -58,6 +70,12 @@ require_once __DIR__ . '/../_icons.php';
 
   $where = $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '';
 
+  // Query utama (CTE): hitung hasil, total, ringkasan per status, dan potong 1 halaman.
+  // - pengaturan   : nomor halaman & jumlah per halaman
+  // - hasil        : reservasi terfilter + info bentrok jadwal (untuk yang berstatus menunggu)
+  // - jumlah_hasil : total baris hasil (untuk hitung jumlah halaman)
+  // - ringkasan    : jumlah pending/approved/rejected (tidak terpengaruh filter)
+  // - halaman_hasil: 10 baris halaman aktif (halaman dibatasi agar tidak melewati halaman terakhir)
   $stmtReservasi = $pdo->prepare(
       "WITH pengaturan AS (
           SELECT CAST(:halaman AS bigint) AS halaman,
@@ -102,6 +120,7 @@ require_once __DIR__ . '/../_icons.php';
       ORDER BY h.id_reservasi DESC"
   );
 
+  // Ikat parameter pencarian/status, lalu halaman & jumlah per halaman
   foreach ($params as $nama => $nilai) {
       $stmtReservasi->bindValue(':' . $nama, $nilai, PDO::PARAM_STR);
   }
@@ -112,6 +131,7 @@ require_once __DIR__ . '/../_icons.php';
   $rows = $stmtReservasi->fetchAll(PDO::FETCH_ASSOC);
   $rsvAfterList = hrtime(true);
 
+  // Baris pertama selalu memuat total & ringkasan (walau tidak ada reservasi)
   $counts = $rows[0];
   $rsvTotal = (int) $counts['total_hasil'];
   $rsvCount = [
@@ -120,24 +140,30 @@ require_once __DIR__ . '/../_icons.php';
       'rejected' => (int) $counts['rejected'],
   ];
 
+  // Hitung jumlah halaman; pastikan halaman tidak melewati batas
   $rsvTotalPages = max(1, (int) ceil($rsvTotal / $rsvPerPage));
   $rsvPage = min($rsvPage, $rsvTotalPages);
   $rsvHasNext = $rsvPage < $rsvTotalPages;
+  // Bila tidak ada reservasi, LEFT JOIN menghasilkan 1 baris kosong -> jadikan daftar kosong
   $resRows = $counts['id_reservasi'] === null ? [] : $rows;
 
+  // Pembuat URL halaman reservasi (dipakai tombol filter & pagination)
   $rsvUrl = static fn(string $filter, int $page): string =>
       '?' . http_build_query([
           'rsv_status' => $filter,
           'rsv_page' => $page,
           'rsv_q' => $rsvSearch,
       ]) . '#reservasi';
+  // Ubah status DB (menunggu/...) ke kunci CSS (pending/...)
   $metaStatus = ['menunggu'=>'pending','disetujui'=>'approved','ditolak'=>'rejected'];
   $reservations = [];
   foreach ($resRows as $r) {
       $reservations[] = [$r['penanggung_jawab'],$r['nama_acara'],$r['nama_tempat'],$r['tanggal_acara'],substr($r['jam_mulai'],0,5),substr($r['jam_selesai'],0,5),0,$r['kontak_wa'],'—',$metaStatus[$r['status_reservasi']] ?? 'pending',($r['bentrok_info'] ?? null) ?: false,(int)$r['id_reservasi'],(int)$r['id_tempat'],$r['deskripsi_acara'] ?? ''];
   }
+  // Label & kelas badge per status
   $statusMeta = ['pending'=>['Menunggu Review','badge-warning'],'approved'=>['Disetujui','badge-success'],'rejected'=>['Ditolak','badge-danger']];
 
+  // Mode partial: bila diminta ?rsv_partial=1 (dari AJAX admin.js), kirim HANYA daftar reservasi lalu berhenti
   if (($_GET['rsv_partial'] ?? '') === '1') {
       header('Content-Type: text/html; charset=utf-8');
       header('Cache-Control: no-store');
@@ -149,7 +175,10 @@ require_once __DIR__ . '/../_icons.php';
       require __DIR__ . '/_reservasi-list.php';
       exit;
   }
+  // --- Data untuk tab lain ---
+  // Daftar kategori (dropdown form buku)
   $kategoriList = $pdo->query('SELECT id_kategori,nama_kategori FROM kategori ORDER BY nama_kategori')->fetchAll(PDO::FETCH_ASSOC);
+  // Katalog buku aktif (dari view v_katalog_buku)
   $dbBooks = $pdo->query("SELECT *, COALESCE(nama_kategori,'Tanpa Kategori') AS kategori_tampil FROM v_katalog_buku ORDER BY id_buku DESC")->fetchAll(PDO::FETCH_ASSOC);
   $books = [];
   foreach ($dbBooks as $b) {
@@ -157,7 +186,9 @@ require_once __DIR__ . '/../_icons.php';
       $books[] = [$b['judul'],$b['penulis'],$b['kategori_tampil'],(float)($b['harga'] ?? 0),(int)($b['stok'] ?? 0),$b['kondisi'] ?? 'koleksi','bk-blue',(int)$b['id_buku'],(int)$b['id_kategori'],$b['deskripsi'] ?? '',$b['penerbit'] ?? '',$b['tahun_terbit'] ?? '',$sale,$b['foto_sampul'] ?? ''];
   }
 
+  // Buku nonaktif (soft delete) untuk daftar "Pulihkan"
   $inactiveBooks = $pdo->query('SELECT id_buku, judul, penulis, stok FROM buku WHERE active = FALSE ORDER BY id_buku DESC')->fetchAll(PDO::FETCH_ASSOC);
+  // Statistik penjualan seluruh periode (view) & bulan ini (function di database)
   $metrics = $pdo->query('SELECT total_pendapatan AS total, jumlah_transaksi AS transaksi, jumlah_buku_terjual FROM v_dashboard_penjualan')->fetch(PDO::FETCH_ASSOC);
   $terjual = (int)$metrics['jumlah_buku_terjual'];
   $bulanIni = $pdo->query("
@@ -168,6 +199,7 @@ require_once __DIR__ . '/../_icons.php';
       )
   ")->fetch(PDO::FETCH_ASSOC);
   // Contoh nyata CTE, JOIN, GROUP BY, dan HAVING untuk dashboard.
+  // 5 buku terlaris: total terjual & pendapatan per buku
   $bukuTerlaris = $pdo->query('WITH penjualan_buku AS (
       SELECT b.id_buku, b.judul, SUM(d.jumlah_beli) AS total_terjual, SUM(d.subtotal) AS pendapatan
       FROM detail_transaksi_penjualan d
@@ -176,6 +208,7 @@ require_once __DIR__ . '/../_icons.php';
       HAVING SUM(d.jumlah_beli) > 0
   ) SELECT judul, total_terjual, pendapatan FROM penjualan_buku
     ORDER BY total_terjual DESC, pendapatan DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);
+  // 5 transaksi terbaru + jumlah buku per transaksi (LEFT JOIN LATERAL)
   $latest = $pdo->query(
       'SELECT
           t.id_transaksi,
@@ -205,6 +238,7 @@ require_once __DIR__ . '/../_icons.php';
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title><?= $h($pageTitle) ?></title>
+      <!-- Stylesheet admin (urutan penting: yang terakhir menimpa yang sebelumnya) -->
       <link rel="stylesheet" href="/css/admin.css">
       <link rel="stylesheet" href="/css/simart-fe-enhancements.css">
       <link rel="stylesheet" href="/css/dashboard-analytics.css">
@@ -213,8 +247,9 @@ require_once __DIR__ . '/../_icons.php';
       <link rel="stylesheet" href="/css/cms-admin.css?v=<?= filemtime(__DIR__ . "/../css/cms-admin.css") ?>">
   </head>
 
+  <!-- data-session-user: ID admin untuk deteksi pergantian akun/sesi di api.js -->
   <body class="admin-body" data-session-user="<?= (int) $_SESSION['user']['id_user'] ?>">
-      <!-- top admin bar -->
+      <!-- top admin bar: logo, tombol Lihat Website, tombol logout -->
       <header class="admin-topbar">
           <div class="logo">
               <img src="/images/rbr-white.png" alt="Logo" class="logo-img">
@@ -226,7 +261,7 @@ require_once __DIR__ . '/../_icons.php';
           </div>
       </header>
       <div class="admin-container">
-          <!-- sidebar -->
+          <!-- sidebar: tombol pindah tab (data-tab dibaca admin.js). Badge angka = reservasi menunggu -->
           <aside class="admin-sidebar">
               <nav class="sidebar-menu">
                   <button class="sidebar-btn active" data-tab="analytics"><span class="btn-label"><?= icon('analytics') ?>Analytics Dashboard</span></button>
@@ -241,8 +276,9 @@ require_once __DIR__ . '/../_icons.php';
               </nav>
           </aside>
 
-          <!-- pages -->
+          <!-- pages: konten tiap tab -->
           <main class="admin-content">
+              <!-- TAB BUKU TAMU: filter tanggal + tabel (diisi lewat API oleh admin-extras.js) -->
               <section id="tab-kunjungan" class="tab-content">
                   <div class="section-header">
                       <div>
@@ -267,7 +303,7 @@ require_once __DIR__ . '/../_icons.php';
                       </div>
                   </div>
               </section>
-              <!-- analytics -->
+              <!-- TAB ANALYTICS: kartu statistik, grafik (disisipkan dashboard-analytics.js), tabel ringkas -->
               <section id="tab-analytics" class="tab-content active">
                   <div class="section-header">
                       <div>
@@ -275,6 +311,7 @@ require_once __DIR__ . '/../_icons.php';
                           <p class="subtitle">Ringkasan performa penjualan, reservasi, dan kunjungan Rumah Budaya Ratna.</p>
                       </div>
                       <div class="analytics-actions">
+                          <!-- tombol periode: label & fungsi dipasang ulang oleh dashboard-analytics.js -->
                           <div class="period-filters" aria-label="Filter periode analitik">
                               <button class="period-filter">Hari Ini</button>
                               <button class="period-filter">7 Hari Terakhir</button>
@@ -285,6 +322,7 @@ require_once __DIR__ . '/../_icons.php';
                       </div>
                   </div>
 
+                  <!-- 4 kartu statistik (isi awal dari server, lalu diperbarui sesuai periode oleh JS) -->
                   <div class="stats-grid">
                       <div class="stat-card">
                           <h4>Total Penjualan Buku</h4>
@@ -308,6 +346,7 @@ require_once __DIR__ . '/../_icons.php';
                       </div>
                   </div>
 
+                  <!-- tabel 5 transaksi terbaru; tombol bawah memperluas jadi data lengkap berpagination -->
                   <div class="admin-card margin-top-30">
                       <h3 id="tx-title">Aktivitas Transaksi Terbaru</h3>
                       <table class="data-table margin-top-15">
@@ -319,6 +358,7 @@ require_once __DIR__ . '/../_icons.php';
                                   <tr data-transaksi-id="<?= (int) $t['id_transaksi'] ?>"
                                       data-transaksi-waktu="<?= $h($t['tanggal_transaksi']) ?>">
                                       <td>
+                                          <!-- klik kode invoice -> popup detail transaksi -->
                                           <button type="button" class="btn-sm btn-secondary btn-view-transaction"
                                               data-id="<?= (int) $t['id_transaksi'] ?>">
                                               <?= $h($t['kode_invoice']) ?>
@@ -338,6 +378,7 @@ require_once __DIR__ . '/../_icons.php';
                           <div class="simart-pager-wrap" id="tx-pager"></div>
                       </div>
                   </div>
+                  <!-- tabel 5 buku terlaris (bisa diperluas, sama seperti di atas) -->
                   <div class="admin-card margin-top-30">
                       <h3 id="best-title">5 Buku Terlaris (Semua Periode)</h3>
                       <table class="data-table margin-top-15">
@@ -356,7 +397,7 @@ require_once __DIR__ . '/../_icons.php';
                   </div>
               </section>
 
-              <!-- master buku -->
+              <!-- TAB MASTER BUKU -->
               <section id="tab-buku" class="tab-content">
                   <div class="section-header">
                       <div>
@@ -365,7 +406,7 @@ require_once __DIR__ . '/../_icons.php';
                       </div>
                   </div>
 
-                  <!-- tabel buku -->
+                  <!-- tabel buku: cari, tombol tambah, dan baris dengan atribut data-* (dibaca JS untuk edit/detail) -->
                   <div class="master-panel active" id="master-buku">
                       <div class="admin-card">
                           <div class="table-toolbar">
@@ -385,6 +426,7 @@ require_once __DIR__ . '/../_icons.php';
                                       <td><?= $h($penulis) ?></td>
                                       <td><?= $h($kategori) ?></td>
                                       <td><?= $rp($harga) ?></td>
+                                      <!-- stok: 0 = "Habis", <=3 = menipis, selain itu angka biasa -->
                                       <td><?php if ($stok === 0): ?><span class="stock-out">Habis</span><?php elseif ($stok <= 3): ?><span class="stock-low"><?= $stok ?></span><?php else: echo $stok; endif; ?></td>
                                       <td><span class="badge"><?= $h($kondisi) ?></span></td>
                                       <td>
@@ -398,6 +440,7 @@ require_once __DIR__ . '/../_icons.php';
                           </table>
                       </div>
                   </div>
+                  <!-- daftar buku nonaktif + tombol Pulihkan -->
                   <details class="admin-card" style="margin-top:20px">
                       <summary>Buku Nonaktif (<?= count($inactiveBooks) ?>)</summary>
                       <p class="subtitle">Periksa identitas dan stok fisik sebelum memulihkan buku.</p>
@@ -409,7 +452,7 @@ require_once __DIR__ . '/../_icons.php';
                   </details>
               </section>
 
-              <!-- kasir -->
+              <!-- TAB KASIR (POS) -->
               <section id="tab-pos" class="tab-content">
                   <div class="section-header">
                       <div>
@@ -419,14 +462,14 @@ require_once __DIR__ . '/../_icons.php';
                   </div>
 
                   <div class="pos-layout">
-                      <!-- katalog -->
+                      <!-- katalog: hanya buku yang bisa dijual; klik kartu = tambah ke keranjang -->
                       <div class="pos-catalog">
                           <div class="search-field"><?= icon('search') ?><input type="text" id="pos-search" class="search-input" placeholder="Cari judul atau penulis"></div>
                           <p class="pos-catalog-meta"><span id="pos-count">Menampilkan <?= count($books) ?> buku</span> · klik buku untuk menambahkan ke keranjang</p>
 
                           <div class="pos-items-grid">
                               <?php foreach ($books as [$judul, $penulis, $kategori, $harga, $stok, $kondisi, $warna, $idBuku, $idKategori, $desc, $penerbit, $tahun, $sale]): ?>
-                              <?php if (!$sale) continue; ?>
+                              <?php if (!$sale) continue; // koleksi baca (tidak dijual) dilewati ?>
                               <div class="pos-item-card<?= $stok === 0 ? ' out-of-stock' : '' ?>" data-id="<?= $idBuku ?>" data-judul="<?= $h($judul) ?>"
                                   data-harga="<?= $harga ?>" data-stok="<?= $stok ?>" data-kondisi="<?= $h($kondisi) ?>" data-warna="<?= $warna ?>">
                                   <div class="pos-item-main">
@@ -445,7 +488,7 @@ require_once __DIR__ . '/../_icons.php';
                           </div>
                       </div>
 
-                      <!-- keranjang (diisi JS) -->
+                      <!-- keranjang (diisi JS): daftar item, total, nama pembeli, metode bayar, tombol proses -->
                       <div class="pos-cart-panel">
                           <div class="cart-head">
                               <div>
@@ -476,6 +519,7 @@ require_once __DIR__ . '/../_icons.php';
                                   <button type="button" class="pay-method" data-method="qris"><?= icon('qr_code_2') ?> QRIS (manual)</button>
                               </div>
                               <p id="qris-instructions" class="subtitle" hidden>Pembeli memindai QRIS yang tersedia di lokasi. Kasir memeriksa bukti pembayaran dan nominal sebelum mencatat transaksi.</p>
+                              <!-- kotak uang diterima + kembalian (hanya untuk pembayaran tunai) -->
                               <div class="cash-box">
                                   <label for="cash-received">Uang diterima</label>
                                   <div class="cash-input">
@@ -487,6 +531,7 @@ require_once __DIR__ . '/../_icons.php';
                           </div>
 
                           <div class="cart-actions">
+                              <!-- data-kasir-id dipakai untuk kunci penyimpanan checkout tertunda per kasir -->
                               <button id="btn-checkout"
                                   class="btn-primary full-width btn-large"
                                   type="button"
@@ -498,7 +543,7 @@ require_once __DIR__ . '/../_icons.php';
                   </div>
               </section>
 
-              <!-- reservasi -->
+              <!-- TAB RESERVASI: ringkasan, filter, pencarian, daftar kartu (partial) -->
               <section id="tab-reservasi" class="tab-content">
                   <h2>Persetujuan Reservasi Ruang</h2>
                   <p class="subtitle">
@@ -507,14 +552,14 @@ require_once __DIR__ . '/../_icons.php';
                       agar jadwal tampil di kalender publik.
                   </p>
 
-                  <!-- ringkasan status -->
+                  <!-- ringkasan jumlah per status -->
                   <div class="rsv-summary">
                       <div class="rsv-summary-item"><span class="rsv-summary-num" data-count="pending"><?= $rsvCount['pending'] ?? 0 ?></span><span class="rsv-summary-label">Menunggu review</span></div>
                       <div class="rsv-summary-item"><span class="rsv-summary-num" data-count="approved"><?= $rsvCount['approved'] ?? 0 ?></span><span class="rsv-summary-label">Disetujui</span></div>
                       <div class="rsv-summary-item"><span class="rsv-summary-num" data-count="rejected"><?= $rsvCount['rejected'] ?? 0 ?></span><span class="rsv-summary-label">Ditolak</span></div>
                   </div>
 
-                  <!-- filter -->
+                  <!-- filter status (link biasa; dicegat JS agar dimuat tanpa reload) + kolom cari -->
                   <div class="rsv-toolbar">
                       <div class="rsv-filters">
                           <?php foreach ([
@@ -542,13 +587,15 @@ require_once __DIR__ . '/../_icons.php';
                       </form>
                   </div>
                   <p id="rsv-loading" class="subtitle" role="status"></p>
+                  <!-- daftar kartu reservasi (file terpisah; juga dipakai mode partial di atas) -->
                   <?php require __DIR__ . '/_reservasi-list.php'; ?>
               </section>
+              <!-- TAB KELOLA WEBSITE (CMS) -->
               <?php require __DIR__ . '/_cms-panel.php'; ?>
           </main>
       </div>
 
-      <!-- Modal detail transaksi dan buku. -->
+      <!-- Modal detail transaksi: juga dipakai untuk cetak struk dan penanganan konflik checkout -->
       <div class="popup-overlay" id="transaction-popup" hidden>
           <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="transaction-title" style="max-width:700px">
               <div class="popup-header">
@@ -564,6 +611,7 @@ require_once __DIR__ . '/../_icons.php';
               </div>
           </div>
       </div>
+      <!-- Modal detail buku -->
       <div class="popup-overlay" id="book-detail-popup" hidden>
           <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="book-detail-title">
               <div class="popup-header">
@@ -575,7 +623,7 @@ require_once __DIR__ . '/../_icons.php';
           </div>
       </div>
 
-      <!-- popup tambah / edit buku -->
+      <!-- popup tambah / edit buku (satu form dipakai untuk dua mode) -->
       <div class="popup-overlay" id="book-popup" hidden>
           <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="book-popup-title">
               <div class="popup-header">
@@ -606,6 +654,7 @@ require_once __DIR__ . '/../_icons.php';
                           <select id="book-kondisi" required><option value="baru">Baru</option><option value="bekas">Bekas</option></select>
                       </div>
                   </div>
+                  <!-- bila tidak dicentang: buku hanya koleksi baca (kondisi/harga/stok dinonaktifkan oleh JS) -->
                   <div class="form-group"><label><input id="book-sale" type="checkbox" checked> Buku untuk dijual</label></div>
                   <div class="form-group row-time">
                       <div><label for="book-penerbit">Penerbit (opsional)</label><input id="book-penerbit" type="text"></div>
@@ -631,7 +680,7 @@ require_once __DIR__ . '/../_icons.php';
           </div>
       </div>
 
-      <!-- popup edit reservasi -->
+      <!-- popup edit reservasi: ubah ruangan/jadwal/pemohon/agenda, boleh langsung disetujui -->
       <div class="popup-overlay" id="rsv-popup" hidden>
           <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="rsv-popup-title">
               <div class="popup-header">
@@ -666,7 +715,7 @@ require_once __DIR__ . '/../_icons.php';
           </div>
       </div>
 
-      <!-- popup konfirmasi (hapus buku, setujui & tolak reservasi) -->
+      <!-- popup konfirmasi umum (hapus buku, setujui & tolak reservasi); isinya diatur askConfirm() di admin.js -->
       <div class="popup-overlay" id="confirm-popup" hidden>
           <div class="popup-box popup-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
               <div class="popup-header">
@@ -681,6 +730,7 @@ require_once __DIR__ . '/../_icons.php';
           </div>
       </div>
 
+      <!-- Skrip: api.js (request + CSRF + sesi) dimuat lebih dulu; ?v=filemtime = cache-busting otomatis -->
       <script src="/js/api.js?v=<?= filemtime(__DIR__ . '/../js/api.js') ?>"></script>
       <script src="/js/admin.js?v=<?= filemtime(__DIR__ . '/../js/admin.js') ?>"></script>
       <script src="/js/admin-extras.js?v=<?= filemtime(__DIR__ . '/../js/admin-extras.js') ?>"></script>

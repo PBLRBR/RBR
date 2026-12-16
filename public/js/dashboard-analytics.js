@@ -2,25 +2,29 @@
 (() => {
     'use strict';
 
+    // Pilihan periode filter (urutannya sesuai tombol di HTML)
     const periodOptions = [
         { key: 'hari_ini', label: 'Hari Ini' },
         { key: '7_hari', label: '7 Hari Terakhir' },
         { key: 'bulan_ini', label: 'Bulan Ini' },
         { key: '6_bulan', label: '6 Bulan' },
     ];
+    // Formatter angka: money = "Rp 1.000", amount = angka biasa, compactMoney = "Rp 1,5 jt"
     const money = n => 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(n) || 0);
     const amount = n => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(Number(n) || 0);
     const compactMoney = n => 'Rp ' + new Intl.NumberFormat('id-ID', {
         notation: 'compact', maximumFractionDigits: 1,
     }).format(Number(n) || 0);
-    const svgNS = 'http://www.w3.org/2000/svg';
+    const svgNS = 'http://www.w3.org/2000/svg'; // namespace wajib untuk membuat elemen SVG
 
+    // Buat elemen HTML biasa (dengan class & teks opsional)
     const element = (tag, className, text) => {
         const el = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined) el.textContent = text;
         return el;
     };
+    // Buat elemen SVG (dengan atribut & teks opsional)
     const svgElement = (tag, attrs = {}, text) => {
         const el = document.createElementNS(svgNS, tag);
         Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, String(value)));
@@ -52,6 +56,7 @@
         return result;
     };
 
+    // Ubah "2026-12-15" -> "15 Des" atau "2026-12" -> "Des 2026" untuk label sumbu grafik
     function dateLabel(iso) {
         const pieces = String(iso).split('-').map(Number);
         if (pieces.length < 2 || !Number.isInteger(pieces[0]) || !Number.isInteger(pieces[1])) {
@@ -65,10 +70,12 @@
         }).format(date);
     }
 
+    // Tampilkan pesan kosong/memuat di dalam area grafik
     function showEmpty(container, message) {
         container.replaceChildren(element('p', 'simart-dash-empty', message));
     }
 
+    // Gambar grafik garis tren omzet (SVG manual, tanpa library)
     function renderSalesChart(container, data) {
         const rows = data.map(row => ({
             name: String(row.periode ?? ''),
@@ -79,11 +86,13 @@
             showEmpty(container, 'Belum ada transaksi pada periode ini.');
             return;
         }
+        // Ukuran kanvas & margin; graphW/graphH = area gambar sebenarnya
         const W = 850; const H = 290;
         const left = 82; const right = 23; const top = 24; const bottom = 60;
         const graphW = W - left - right; const graphH = H - top - bottom;
         const highest = Math.max(1, ...rows.map(row => row.value));
-        const ceiling = highest * 1.15;
+        const ceiling = highest * 1.15; // batas atas sumbu Y (diberi ruang 15%)
+        // Konversi indeks data -> koordinat X, nilai omzet -> koordinat Y
         const pointX = i => left + (rows.length === 1 ? graphW / 2 : i * graphW / (rows.length - 1));
         const pointY = value => top + graphH * (1 - value / ceiling);
         const svg = svgElement('svg', {
@@ -92,6 +101,7 @@
             preserveAspectRatio: 'xMidYMid meet',
         });
         svg.append(svgElement('title', {}, 'Tren omzet penjualan SIMART'));
+        // Garis bantu horizontal + label nilai sumbu Y (5 level)
         for (let i = 0; i <= 4; i++) {
             const value = ceiling * (4 - i) / 4;
             const y = pointY(value);
@@ -105,15 +115,18 @@
             }, compactMoney(value)));
         }
         const points = rows.map((row, i) => [pointX(i), pointY(row.value)]);
+        // Area berwarna tipis di bawah garis
         const area = [`M ${points[0][0]} ${top + graphH}`]
             .concat(points.map(([x, y]) => `L ${x} ${y}`))
             .concat([`L ${points[points.length - 1][0]} ${top + graphH}`, 'Z']).join(' ');
         svg.append(svgElement('path', { d: area, fill: '#b85434', 'fill-opacity': 0.10 }));
+        // Garis utama omzet
         svg.append(svgElement('polyline', {
             points: points.map(([x, y]) => `${x},${y}`).join(' '),
             fill: 'none', stroke: '#b85434', 'stroke-width': 3,
             'stroke-linecap': 'round', 'stroke-linejoin': 'round',
         }));
+        // Titik data (tooltip saat hover) + label tanggal; label dijarangkan agar tidak bertumpuk
         const labelStep = Math.max(1, Math.ceil(rows.length / 7));
         rows.forEach((row, i) => {
             const [x, y] = points[i];
@@ -130,6 +143,7 @@
         container.replaceChildren(svg);
     }
 
+    // Gambar bar progres pemanfaatan ruangan (jumlah reservasi disetujui per ruang)
     function renderRoomsChart(container, data) {
         const rows = data.map(row => ({
             name: String(row.nama_tempat ?? 'Tanpa Nama'),
@@ -151,6 +165,7 @@
             );
             const track = element('div', 'simart-room-track');
             const fill = element('div', 'simart-room-fill');
+            // Lebar bar = proporsi terhadap ruang dengan reservasi terbanyak
             fill.style.width = `${Math.max(0, Math.min(100, row.count / maxCount * 100))}%`;
             track.append(fill);
             item.append(meta, track);
@@ -159,6 +174,7 @@
         container.replaceChildren(list);
     }
 
+    // Inisialisasi dashboard: sisipkan kerangka grafik, pasang tombol filter, muat data awal
     function initDashboard() {
         const root = document.querySelector('#tab-analytics');
         const stats = root?.querySelector('.stats-grid');
@@ -199,6 +215,7 @@
         const salesFoot = wrap.querySelector('#dash-sales-summary');
         const roomsFoot = wrap.querySelector('#dash-rooms-summary');
         const cards = [...stats.querySelectorAll('.stat-card')];
+        // Ubah isi 1 kartu statistik (judul, angka, keterangan) berdasarkan urutannya
         const setCard = (index, title, value, foot) => {
             const card = cards[index];
             if (!card) return;
@@ -211,12 +228,14 @@
         };
 
         const buttons = [...filters.querySelectorAll('.period-filter')];
-        let activeRequest = null;
-        let requestCounter = 0;
+        let activeRequest = null;  // request berjalan (dibatalkan bila user ganti periode)
+        let requestCounter = 0;    // penanda urutan request, abaikan respons yang sudah usang
+        // Muat semua laporan untuk 1 periode lalu perbarui kartu & grafik
         async function load(period, label) {
             if (activeRequest) activeRequest.abort();
             activeRequest = new AbortController();
             const requestId = ++requestCounter;
+            // Tandai tombol periode yang aktif
             buttons.forEach(button => {
                 const selected = button.dataset.periode === period;
                 button.classList.toggle('active', selected);
@@ -234,13 +253,15 @@
             setCard(2, 'Reservasi Disetujui', '…', 'Memuat laporan');
             setCard(3, 'Total Kunjungan', '…', 'Memuat laporan');
 
+            // Ambil 3 laporan sekaligus; allSettled = satu gagal tidak membatalkan yang lain
             const [sales, rooms, visits] = await Promise.allSettled([
                 getReport('tren_penjualan', period, activeRequest.signal),
                 getReport('utilisasi_ruang', period, activeRequest.signal),
                 getReport('ringkasan_kunjungan', period, activeRequest.signal),
             ]);
-            if (requestId !== requestCounter) return;
+            if (requestId !== requestCounter) return; // sudah ada request lebih baru
             const errors = [];
+            // Laporan penjualan -> kartu 0 & 1 + grafik omzet
             if (sales.status === 'fulfilled') {
                 const result = sales.value;
                 const sum = result.ringkasan;
@@ -254,6 +275,7 @@
                 showEmpty(salesChart, 'Grafik penjualan tidak dapat dimuat.');
                 errors.push(`Penjualan: ${sales.reason?.message || 'gagal memuat'}`);
             }
+            // Laporan ruangan -> kartu 2 + grafik ruangan
             if (rooms.status === 'fulfilled') {
                 const result = rooms.value;
                 const sum = result.ringkasan;
@@ -266,6 +288,7 @@
                 showEmpty(roomsChart, 'Grafik ruangan tidak dapat dimuat.');
                 errors.push(`Ruangan: ${rooms.reason?.message || 'gagal memuat'}`);
             }
+            // Laporan kunjungan -> kartu 3
             if (visits.status === 'fulfilled') {
                 setCard(
                     3,
@@ -282,6 +305,7 @@
                 : `Laporan periode ${label.toLowerCase()} berhasil dimuat.`;
         }
 
+        // Pasang label, kunci periode, dan klik pada tombol filter yang sudah ada di HTML
         buttons.slice(0, periodOptions.length).forEach((button, index) => {
             const option = periodOptions[index];
             button.type = 'button';
@@ -292,13 +316,15 @@
         });
         // Filter "Tahun Ini" lama diganti "6 Bulan" agar cocok dengan API yang tersedia.
         // Bila struktur tombol sudah diubah FE, tombol ekstra dibiarkan tidak tersentuh.
+        // Setelah checkout POS tersimpan, muat ulang laporan periode yang sedang aktif
         document.addEventListener('simart:checkout-saved', () => {
             const current = buttons.find(button => button.classList.contains('active'));
             load(current?.dataset.periode || 'bulan_ini', current?.textContent || 'Bulan Ini');
         });
-        load('bulan_ini', 'Bulan Ini');
+        load('bulan_ini', 'Bulan Ini'); // muat awal: Bulan Ini
     }
 
+    // Jalankan setelah DOM siap
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initDashboard);
     } else {

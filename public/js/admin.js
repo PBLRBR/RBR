@@ -1,11 +1,19 @@
+// ============================================================================
+// admin.js - Logika utama halaman admin: tab, Master Buku, POS kasir, Reservasi.
+// Dijalankan setelah seluruh HTML dimuat (DOMContentLoaded).
+// ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
-    // helper
+    // --- Helper singkat ---
+    // $  = ambil 1 elemen (querySelector); $$ = ambil banyak elemen sebagai array
     const $ = (s, r = document) => r.querySelector(s);
     const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    // esc = escape karakter HTML agar teks dari user/DB tidak jadi kode (cegah XSS)
     const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // rupiah = format angka ke "Rp 10.000"
     const rupiah = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
 
-    // switch page
+    // --- Pindah tab sidebar ---
+    // Klik tombol sidebar: nonaktifkan semua tab, aktifkan tab yang dipilih
     const sidebarBtns = $$('.sidebar-btn');
     const tabContents = $$('.tab-content');
     sidebarBtns.forEach(btn => {
@@ -17,12 +25,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Buka tab sesuai hash URL (mis. /admin/#pos) agar posisi tab bertahan setelah reload
     const initialTab = location.hash.slice(1);
     if (['analytics', 'buku', 'pos', 'reservasi', 'kunjungan', 'cms'].includes(initialTab)) {
         const button = $(`.sidebar-btn[data-tab="${initialTab}"]`);
         if (button) button.click();
     }
+    // Simpan tab aktif ke hash URL setiap pindah tab
     sidebarBtns.forEach(btn => btn.addEventListener('click', () => { history.replaceState(null, '', '#' + btn.dataset.tab); }));
+    // Muat ulang halaman sambil tetap di tab yang sama (dipakai setelah simpan/hapus data)
     const reloadTab = tab => {
         history.replaceState(null, '', '#' + tab);
         pageReloading = true;
@@ -30,21 +41,23 @@ document.addEventListener('DOMContentLoaded', () => {
         location.reload();
     };
 
-    // popup: buka/tutup
+    // --- Popup: buka/tutup ---
     const openPopup = (popup) => { popup.hidden = false; };
     const closePopup = (popup) => { popup.hidden = true; };
+    // Tiap popup bisa ditutup lewat tombol [data-popup-close] atau klik area gelap di luar kotak
     $$('.popup-overlay').forEach(popup => {
         $$('[data-popup-close]', popup).forEach(btn => btn.addEventListener('click', () => closePopup(popup)));
         popup.addEventListener('click', (e) => { if (e.target === popup) closePopup(popup); });
     });
+    // Tombol Esc menutup semua popup yang terbuka
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') $$('.popup-overlay:not([hidden])').forEach(closePopup);
     });
 
-    // popup konfirmasi umum
+    // --- Popup konfirmasi umum (dipakai hapus buku, setujui/tolak reservasi, dll) ---
     const confirmPopup = $('#confirm-popup');
     const confirmOk = $('#confirm-ok');
-    let onConfirm = null;
+    let onConfirm = null; // fungsi yang dijalankan saat user klik "Ya"
     const askConfirm = ({ title, message, okText, danger }, callback) => {
         $('#confirm-title').textContent = title;
         $('#confirm-message').textContent = message;
@@ -59,7 +72,9 @@ document.addEventListener('DOMContentLoaded', () => {
         onConfirm = null;
     });
 
-    // pencarian di frontend: sembunyikan item yang tidak cocok & perbarui jumlah
+    // --- Pencarian sisi frontend ---
+    // Sembunyikan item yang tidak cocok dengan teks yang diketik & perbarui tulisan jumlah.
+    // Mengembalikan fungsi "run" agar bisa dipanggil ulang dari luar.
     const bindSearch = (input, getItems, textOf, counter, label) => {
         const run = () => {
             const q = input.value.toLowerCase().trim();
@@ -75,7 +90,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return run;
     };
 
-    // master buku: cari, tambah, edit, hapus
+    // ========================================================================
+    // MASTER BUKU: cari, tambah, edit, hapus (nonaktifkan), pulihkan
+    // ========================================================================
+    // Tombol "Pulihkan" pada daftar buku nonaktif -> panggil API lalu muat ulang tab
     $$('[data-restore-book]').forEach(button => button.addEventListener('click', async () => {
         if (button.disabled || !confirm('Aktifkan kembali buku ini? Pastikan bukan duplikat dan stok tersimpan sesuai stok fisik.')) return;
         button.disabled = true;
@@ -89,10 +107,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const bookPopup = $('#book-popup');
     const bookForm = $('#form-add-book');
     const bookFields = ['judul', 'penulis', 'kategori', 'kondisi', 'harga', 'stok', 'deskripsi'];
-    const bookInput = (f) => $(`#book-${f}`);
-    $('#book-tahun').max = new Date().getFullYear();
-    let editingBook = null;
+    const bookInput = (f) => $(`#book-${f}`); // ambil input form buku berdasarkan nama field
+    $('#book-tahun').max = new Date().getFullYear(); // tahun terbit tidak boleh melebihi tahun ini
+    let editingBook = null; // baris buku yang sedang diedit (null = mode tambah)
 
+    // Pasang pencarian pada tabel buku
     const runBookSearch = bindSearch(
         $('#book-search'),
         () => $$('tr', bookList),
@@ -101,6 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
         (n) => `Menampilkan ${n} buku`
     );
 
+    // Isi ulang 1 baris tabel buku dengan data baru (tersedia, tidak dipanggil di alur saat ini)
     const fillBookRow = (tr, b) => {
         const stok = Number(b.stok);
         const stokCell = stok === 0 ? '<span class="stock-out">Habis</span>' : stok <= 3 ? `<span class="stock-low">${stok}</span>` : stok;
@@ -113,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
         runBookSearch();
     };
 
+    // Tombol "+" : buka popup tambah buku dengan form kosong
     $('#btn-add-book').addEventListener('click', () => {
         editingBook = null;
         bookForm.reset();
@@ -123,6 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bookInput('judul').focus();
     });
 
+    // Checkbox "Buku untuk dijual": bila dimatikan, kondisi/harga/stok dinonaktifkan
     const saleCheck = $('#book-sale');
     const updateBookSale = () => {
         const sale = saleCheck.checked;
@@ -134,10 +156,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     saleCheck.addEventListener('change', updateBookSale);
 
+    // Satu listener pada tabel (event delegation) untuk tombol Edit / Detail / Hapus
     bookList.addEventListener('click', (e) => {
         const tr = e.target.closest('tr');
         if (!tr) return;
         if (e.target.closest('.btn-edit-book')) {
+            // EDIT: isi form dari atribut data-* baris, lalu buka popup
             editingBook = tr;
             bookForm.reset();
             $('#book-popup-title').textContent = 'Edit Buku';
@@ -149,6 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateBookSale();
             openPopup(bookPopup);
         } else if (e.target.closest('.btn-detail-book')) {
+            // DETAIL: tampilkan semua info buku dalam daftar dt/dd
             const info = [
                 ['Judul', tr.dataset.judul], ['Penulis', tr.dataset.penulis],
                 ['Penerbit', tr.dataset.penerbit], ['Tahun terbit', tr.dataset.tahun],
@@ -162,6 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 + '</dl>';
             openPopup($('#book-detail-popup'));
         } else if (e.target.closest('.btn-delete-book')) {
+            // HAPUS: minta konfirmasi, lalu nonaktifkan buku (soft delete) lewat API
             askConfirm({
                 title: 'Hapus Buku?',
                 message: `Nonaktifkan buku "${tr.dataset.judul}"? Buku hilang dari katalog/kasir, tetapi riwayat transaksi tetap tersimpan.`,
@@ -175,13 +201,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Submit form buku (tambah / edit)
     bookForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const save = async () => {
             const button = bookForm.querySelector('[type="submit"]');
-            button.disabled = true;
+            button.disabled = true; // cegah klik ganda
             try {
                 const sale = saleCheck.checked;
+                // Susun data yang dikirim ke API
                 const body = {
                     id_kategori: Number(bookInput('kategori').value),
                     judul: bookInput('judul').value.trim(),
@@ -196,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     foto_sampul: $('#book-cover').value.trim()
                 };
                 if (editingBook) {
+                    // Mode edit: kirim ID & stok awal agar server bisa mendeteksi perubahan stok oleh POS
                     body.id_buku = Number(editingBook.dataset.id);
                     body.expected_stok = editingBook.dataset.sale === '1'
                         ? Number(editingBook.dataset.stok)
@@ -204,6 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 try {
                     await apiRequest(editingBook ? 'buku/edit_buku.php' : 'buku/tambah_buku.php', {method: editingBook ? 'PUT' : 'POST', body});
                 } catch (error) {
+                    // Jika server mendeteksi buku duplikat, tanyakan apakah tetap ingin menambahkan
                     if (editingBook || error.code !== 'DUPLICATE_BOOK' || !confirm(error.message + '\nTetap tambahkan sebagai entri berbeda?')) throw error;
                     await apiRequest('buku/tambah_buku.php', {method:'POST', body:{...body, allow_duplicate:true}});
                 }
@@ -212,6 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
             finally { button.disabled = false; }
         };
         if (editingBook) return save(); // edit tetap langsung simpan
+        // Tambah buku baru: konfirmasi dulu
         askConfirm({
             title: 'Simpan Buku?',
             message: `Simpan buku "${bookInput('judul').value.trim()}" ke database?`,
@@ -220,11 +251,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
+    // ========================================================================
+    // DETAIL TRANSAKSI (popup invoice)
+    // ========================================================================
     // Detail transaksi memakai id_transaksi, bukan kode invoice.
     const transactionPopup = $('#transaction-popup');
     const resolveButton = $('#btn-resolve-checkout');
     const conflictNote = $('#checkout-conflict-note');
-    let conflictingCheckoutId = null;
+    let conflictingCheckoutId = null; // UUID checkout yang bentrok (jika ada)
     const showTransactionDetail = async (id) => {
         conflictingCheckoutId = null;
         resolveButton.hidden = conflictNote.hidden = true;
@@ -240,6 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const fields = [['Kasir', t.nama_kasir], ['Tanggal', String(t.tanggal_transaksi ?? '').replace(/(\d{2}:\d{2}:\d{2})\.\d+$/, '$1')],
         ['Pembeli', t.nama_pembeli || 'Pengunjung'],
         ['Metode', t.metode_transaksi === 'cash' ? 'Tunai' : 'QRIS']];
+        // Bangun isi popup: info invoice + tabel item + total
         $('#transaction-details').innerHTML = '<dl class="admin-details">'
             + fields.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('') + '</dl>'
             + '<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Buku</th><th>Qty</th><th>Harga/unit</th><th>Subtotal</th></tr></thead><tbody>'
@@ -247,6 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
             + `</tbody><tfoot><tr><th colspan="3">Total</th><th>${rupiah(t.total_bayar)}</th></tr></tfoot></table></div>`;
         openPopup(transactionPopup);
     };
+    // Klik kode invoice di tabel transaksi terbaru -> buka popup detail
     $('#recent-transactions').addEventListener('click', async (e) => {
         const btn = e.target.closest('.btn-view-transaction');
         if (!btn) return;
@@ -255,9 +291,13 @@ document.addEventListener('DOMContentLoaded', () => {
         catch (error) { if (!error.sessionExpired) alert(error.message); }
         finally { btn.disabled = false; }
     });
+    // Cetak struk (CSS @media print menyembunyikan semua selain popup ini)
     $('#btn-print-transaction').addEventListener('click', () => window.print());
 
-    // kasir: cari buku di katalog
+    // ========================================================================
+    // POS KASIR
+    // ========================================================================
+    // Pencarian katalog POS
     bindSearch(
         $('#pos-search'),
         () => $$('.pos-item-card'),
@@ -266,8 +306,9 @@ document.addEventListener('DOMContentLoaded', () => {
         (n) => `Menampilkan ${n} buku`
     );
 
-    // kasir: keranjang (frontend saja, sampai sebelum checkout)
+    // Keranjang (frontend saja, sampai sebelum checkout)
     const posCards = $$('.pos-item-card');
+    // catalog: peta id buku -> data buku (diambil dari atribut data-* kartu)
     const catalog = new Map(posCards.map(c => [c.dataset.id, {
         judul: c.dataset.judul, harga: Number(c.dataset.harga), stok: Number(c.dataset.stok),
         kondisi: c.dataset.kondisi, warna: c.dataset.warna
@@ -275,9 +316,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const cart = new Map(); // id buku -> jumlah
     const cartEl = $('#cart-items');
     const cashInput = $('#cash-received');
+    // Total belanja = jumlah (harga x qty) seluruh isi keranjang
     const cartTotal = () => [...cart].reduce((sum, [id, qty]) => sum + catalog.get(id).harga * qty, 0);
 
-    // kembalian / kekurangan uang
+    // Hitung kembalian / kekurangan uang
     const updateChange = () => {
         const diff = (Number(cashInput.value.replace(/\D/g, '')) || 0) - cartTotal();
         $('#cash-change-label').textContent = diff < 0 ? 'Kurang' : 'Kembalian';
@@ -285,6 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#cash-change').classList.toggle('is-short', diff < 0);
     };
 
+    // HTML 1 baris item di keranjang (stepper +/-, subtotal, tombol hapus)
     const cartItemHtml = ([id, qty]) => {
         const it = catalog.get(id);
         return `<div class="cart-item" data-id="${id}"><span class="book-icon book-icon-sm ${esc(it.warna)}"></span>`
@@ -297,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
             + '<button type="button" class="cart-item-remove" data-cart="remove" aria-label="Hapus item">✕</button></div>';
     };
 
+    // Gambar ulang keranjang, ringkasan total, dan tanda "di keranjang" pada kartu katalog
     const renderCart = () => {
         cartEl.innerHTML = cart.size
             ? [...cart].map(cartItemHtml).join('')
@@ -312,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateChange();
     };
 
-    // tambah / kurangi jumlah (tidak boleh melebihi stok)
+    // Tambah / kurangi jumlah (tidak boleh melebihi stok)
     const changeQty = (id, delta) => {
         const next = (cart.get(id) || 0) + delta;
         if (next <= 0) cart.delete(id);
@@ -320,9 +364,11 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCart();
     };
 
+    // Klik kartu buku = tambah 1 ke keranjang (kecuali stok habis)
     posCards.forEach(card => card.addEventListener('click', () => {
         if (!card.classList.contains('out-of-stock')) changeQty(card.dataset.id, 1);
     }));
+    // Tombol +, -, hapus di dalam keranjang
     cartEl.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-cart]');
         if (!btn) return;
@@ -333,23 +379,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     $('#cart-clear').addEventListener('click', () => { cart.clear(); renderCart(); });
 
-    // metode pembayaran & uang diterima
+    // Metode pembayaran: Tunai menampilkan kotak uang diterima, QRIS menampilkan instruksi
     $$('.pay-method').forEach(btn => btn.addEventListener('click', () => {
         $$('.pay-method').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         $('.cash-box').hidden = btn.dataset.method !== 'tunai';
         $('#qris-instructions').hidden = btn.dataset.method !== 'qris';
     }));
+    // Input uang diterima: hanya angka, diformat ribuan, kembalian dihitung ulang
     cashInput.addEventListener('input', () => {
         const n = cashInput.value.replace(/\D/g, '');
         cashInput.value = n ? Number(n).toLocaleString('id-ID') : '';
         updateChange();
     });
     renderCart();
+
+    // --- Checkout aman (idempotent) ---
     // Pertahankan UUID yang sama jika checkout mengalami kegagalan jaringan.
     // UUID baru hanya dipakai ketika isi keranjang, pembeli atau metode berubah.
     const checkoutButton = $('#btn-checkout');
     const checkoutStorageKey = `simart:pos:pending:${checkoutButton.dataset.kasirId}`;
+    // Tombol "Akhiri Checkout Tertunda": hapus status pending setelah kasir memeriksa invoice
     resolveButton.addEventListener('click', () => {
         if (!conflictingCheckoutId || !confirm('Sudah memeriksa invoice? Akhiri checkout tertunda tanpa membuat transaksi baru.')) return;
         try {
@@ -359,6 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
             reloadTab('pos');
         } catch { alert('Gagal menghapus status checkout tertunda. Periksa kembali invoice.'); }
     });
+    // Ubah label tombol bila ada checkout tertunda di sessionStorage
     const updateCheckoutButton = () => {
         const hasPendingCheckout = sessionStorage.getItem(checkoutStorageKey) !== null;
         checkoutButton.textContent = hasPendingCheckout
@@ -371,10 +422,12 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch {
         // Handler checkout akan menampilkan pesan jika penyimpanan tidak bisa diakses.
     }
+    // Klik "Proses Transaksi"
     checkoutButton.addEventListener('click', async (e) => {
         const button = e.currentTarget;
         if (button.disabled) return;
 
+        // 1) Cek apakah ada checkout tertunda sebelumnya
         let pending;
         try {
             pending = JSON.parse(sessionStorage.getItem(checkoutStorageKey) ?? 'null');
@@ -386,6 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let checkoutId;
 
         if (pending) {
+            // 2a) Ada pending: konfirmasi lalu kirim ulang dengan UUID yang sama
             const jumlahBuku = pending.payload.items.reduce(
                 (total, item) => total + item.jumlah_beli, 0
             );
@@ -405,6 +459,7 @@ document.addEventListener('DOMContentLoaded', () => {
             payload = pending.payload;
             checkoutId = pending.id;
         } else {
+            // 2b) Checkout baru: validasi keranjang & uang diterima
             if (!cart.size) return alert('Keranjang masih kosong.');
 
             const method = $('.pay-method.active').dataset.method === 'tunai' ? 'cash' : 'qris';
@@ -424,6 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!confirm(pesan)) return;
 
+            // Susun payload; total dalam satuan "sen" untuk dicocokkan server
             payload = {
                 metode_transaksi: method,
                 nama_pembeli: $('#buyer-name').value.trim(),
@@ -432,8 +488,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     .map(([id, qty]) => ({ id_buku: Number(id), jumlah_beli: qty }))
                     .sort((a, b) => a.id_buku - b.id_buku),
             };
-            checkoutId = crypto.randomUUID();
+            checkoutId = crypto.randomUUID(); // kunci idempotency baru
 
+            // Simpan ke sessionStorage SEBELUM kirim, agar bisa dilanjutkan bila jaringan gagal
             try {
                 sessionStorage.setItem(
                     checkoutStorageKey,
@@ -448,6 +505,7 @@ document.addEventListener('DOMContentLoaded', () => {
         button.disabled = true;
 
         try {
+            // 3) Kirim ke API
             const result = await apiRequest('transaksi/tambah_transaksi.php', {
                 method: 'POST',
                 body: { ...payload, idempotency_key: checkoutId },
@@ -455,7 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
             savedInvoice = result.transaksi.kode_invoice;
             // Hanya setelah respons sukses, UUID ini dianggap selesai.
             sessionStorage.removeItem(checkoutStorageKey);
-            // Data sudah di-commit pada backend. Perbarui stok DOM dan keranjang langsung.
+            // 4) Data sudah di-commit pada backend. Perbarui stok DOM dan keranjang langsung.
             result.items.forEach(({ id_buku, stok_tersisa }) => {
                 const id = String(id_buku);
                 const b = catalog.get(id);
@@ -463,6 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (stok_tersisa == null || !Number.isFinite(Number(stok_tersisa))) return;
                 b.stok = Number(stok_tersisa);
+                // Perbarui kartu katalog POS
                 const card = posCards.find(el => el.dataset.id === id);
                 if (card) {
                     card.dataset.stok = b.stok;
@@ -483,6 +542,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
                 }
+                // Perbarui baris di tabel Master Buku
                 const row = [...$$('tr', bookList)].find(el => el.dataset.id === id);
                 if (row) {
                     row.dataset.stok = String(b.stok);
@@ -491,18 +551,21 @@ document.addEventListener('DOMContentLoaded', () => {
                         : b.stok <= 3 ? `<span class="stock-low">${b.stok}</span>` : String(b.stok);
                 }
             });
+            // Kosongkan keranjang & form, beri tahu modul lain (dashboard, tabel) agar menyegarkan data
             cart.clear(); cashInput.value = ''; $('#buyer-name').value = ''; renderCart();
             document.dispatchEvent(new Event('simart:checkout-saved'));
             // Jika detail gagal dimuat, transaksi tetap sukses. Hindari checkout ulang.
             try { await showTransactionDetail(result.transaksi.id_transaksi); }
             catch (detailError) { if (!detailError.sessionExpired) alert(`Transaksi BERHASIL disimpan (${result.transaksi.kode_invoice}), tetapi detail belum dapat dibuka: ${detailError.message}`); }
         } catch (error) {
+            // 5) Penanganan error
             if (error.sessionExpired) return;
             if (savedInvoice) {
                 alert(`Transaksi ${savedInvoice} sudah tersimpan. Muat ulang POS; jangan ulangi pembayaran.`);
                 reloadTab('pos');
                 return;
             }
+            // UUID dipakai untuk isi transaksi berbeda: tampilkan invoice yang sudah ada
             if (error.code === 'CHECKOUT_KEY_CONFLICT' && error.data?.id_transaksi) {
                 try {
                     await showTransactionDetail(error.data.id_transaksi);
@@ -511,12 +574,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 } catch (detailError) { if (!detailError.sessionExpired) alert(detailError.message); }
                 return;
             }
+            // Data ditolak server (mis. stok kurang): hapus pending, kasir perbaiki lalu ulangi
             if (error.status === 422) {
                 sessionStorage.removeItem(checkoutStorageKey);
                 alert(`${error.message}\nPerbaiki data checkout, lalu coba lagi.`);
                 return;
             }
 
+            // Error lain (mis. jaringan): pending dipertahankan agar bisa dilanjutkan
             alert(
                 `${error.message}\n` +
                 'Periksa riwayat invoice. Jika perlu, tekan Proses Transaksi lagi ' +
@@ -534,11 +599,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // reservasi: filter status, setujui, tolak, edit
+    // ========================================================================
+    // RESERVASI: filter status, cari, setujui, tolak, edit
+    // ========================================================================
     const rsvList = $('#rsv-results');
+    // Label & kelas badge untuk tiap status
     const statusMeta = { pending: ['Menunggu Review', 'badge-warning'], approved: ['Disetujui', 'badge-success'], rejected: ['Ditolak', 'badge-danger'] };
     let rsvFilter = $('.rsv-filter.active')?.dataset.filter ?? 'pending';
 
+    // Tampilkan hanya kartu yang sesuai filter; tampilkan pesan kosong bila tidak ada
     const refreshRsv = () => {
         let shown = 0;
 
@@ -553,16 +622,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const rsvTab = $('#tab-reservasi');
     const rsvLoading = $('#rsv-loading');
     const rsvSearchForm = $('#rsv-search-form');
-    let rsvRequest;
+    let rsvRequest; // request yang sedang berjalan (agar bisa dibatalkan)
 
+    // Muat daftar reservasi (HTML partial) dari server tanpa reload halaman
     async function loadRsvPage(pageUrl) {
-        rsvRequest?.abort();
+        rsvRequest?.abort(); // batalkan request sebelumnya
 
         const request = new AbortController();
         rsvRequest = request;
 
         const partialUrl = new URL(pageUrl);
-        partialUrl.searchParams.set('rsv_partial', '1');
+        partialUrl.searchParams.set('rsv_partial', '1'); // minta server hanya kirim daftar
         rsvList.setAttribute('aria-busy', 'true');
         rsvLoading.textContent = 'Memuat reservasi…';
 
@@ -575,6 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const html = await response.text();
             if (request.signal.aborted) return;
 
+            // Ambil #rsv-results dari HTML balasan, lalu ganti isi daftar yang lama
             const parsed = new DOMParser().parseFromString(html, 'text/html');
             const results = parsed.getElementById('rsv-results');
             if (!results) throw new Error('Respons reservasi tidak valid.');
@@ -583,6 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
             rsvSearchForm.elements.namedItem('rsv_status').value = rsvFilter;
             rsvList.replaceChildren(...results.childNodes);
 
+            // Perbarui angka ringkasan & badge di sidebar
             for (const status of ['pending', 'approved', 'rejected']) {
                 $(`[data-count="${status}"]`).textContent = results.dataset[status];
             }
@@ -591,6 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
             navCount.textContent = results.dataset.pending;
             navCount.hidden = Number(results.dataset.pending) === 0;
 
+            // Tandai tombol filter yang aktif
             $$('.rsv-filter[data-filter]', rsvTab).forEach(link => {
                 link.classList.toggle('active', link.dataset.filter === rsvFilter);
             });
@@ -617,6 +690,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Klik tombol filter / nomor halaman: cegah pindah halaman, muat lewat AJAX
     rsvTab.addEventListener('click', event => {
         const link = event.target.closest(
             'a.rsv-filter, .rsv-pagination a'
@@ -642,6 +716,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const rsvSearchInput = rsvSearchForm.elements.namedItem('rsv_q');
     let rsvSearchTimer;
 
+    // Cari ke server (semua halaman) dengan kata kunci saat ini
     const searchReservations = () => {
         clearTimeout(rsvSearchTimer);
 
@@ -654,6 +729,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return loadRsvPage(pageUrl);
     };
 
+    // Saat mengetik: langsung filter kartu di layar (cepat), lalu 250 ms kemudian cari ke server
     rsvSearchInput.addEventListener('input', () => {
         clearTimeout(rsvSearchTimer);
         rsvRequest?.abort();
@@ -668,6 +744,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ].some(value => {
                 const text = (value ?? '').toLowerCase();
 
+                // Cocok bila ada kata yang DIAWALI keyword (sama seperti aturan di server)
                 return [...text.matchAll(/[\p{L}\p{N}_]+/gu)]
                     .some(word => text.startsWith(keyword, word.index));
             });
@@ -689,6 +766,7 @@ document.addEventListener('DOMContentLoaded', () => {
         searchReservations();
     });
 
+    // Muat ulang daftar reservasi setelah ada perubahan (setujui/tolak/edit)
     const reloadRsvAfterSave = () => {
         clearTimeout(rsvSearchTimer);
 
@@ -702,6 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return loadRsvPage(pageUrl);
     };
 
+    // Ubah tampilan 1 kartu ke status baru + sesuaikan angka ringkasan & badge sidebar
     const setStatus = (card, status) => {
         const previousStatus = card.dataset.status;
 
@@ -726,6 +805,7 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshRsv();
     };
 
+    // Kirim perubahan status ke API (menunggu/disetujui/ditolak + alasan bila ditolak)
     const updateStatus = async (card, status, alasan = null) => {
         await apiRequest('reservasi/ubah_status_reservasi.php', {
             method: 'PATCH',
@@ -737,12 +817,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         setStatus(card, status);
     };
+    // Buat tautan WhatsApp berisi pesan penolakan + alasan untuk pemohon
     const waRejectLink = (card, reason) => {
         let n = (card.dataset.wa || '').replace(/\D/g, '');
         if (n.startsWith('0')) n = '62' + n.slice(1);
         const text = `Halo ${card.dataset.pemohon}, mohon maaf pengajuan reservasi "${card.dataset.agenda}" di Rumah Budaya Ratna belum dapat kami setujui.\nAlasan: ${reason}`;
         return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
     };
+    // Konfirmasi setujui/tolak. Tolak wajib mengisi alasan lalu membuka WhatsApp.
     const confirmStatus = (card, status) => {
         let reason = null;
         if (status === 'rejected') {
@@ -756,6 +838,7 @@ document.addEventListener('DOMContentLoaded', () => {
             message: `Ubah status reservasi "${card.dataset.agenda}" di database?`,
             okText: approve ? 'Ya, Setujui' : 'Ya, Tolak', danger: !approve
         }, async () => {
+            // Buka tab kosong lebih dulu agar tidak diblokir popup-blocker browser
             const wa = status === 'rejected' ? window.open('', '_blank') : null;
             if (wa) wa.opener = null;
 
@@ -782,7 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    // popup edit reservasi
+    // --- Popup edit reservasi ---
     const rsvPopup = $('#rsv-popup');
     const rsvForm = $('#form-edit-reservation');
     const editSaveButton = rsvForm.querySelector('button[type="submit"]');
@@ -792,7 +875,8 @@ document.addEventListener('DOMContentLoaded', () => {
         mulai: $('#edit-jam-mulai'), selesai: $('#edit-jam-selesai'),
         pemohon: $('#edit-pemohon'), agenda: $('#edit-agenda')
     };
-    let editingCard = null;
+    let editingCard = null; // kartu reservasi yang sedang diedit
+    // Simpan hasil edit; andApprove=true berarti sekalian menyetujui
     const submitEdit = async (andApprove = false) => {
         if (editSaveButton.disabled || !editingCard || !rsvForm.reportValidity()) return;
 
@@ -829,6 +913,7 @@ document.addEventListener('DOMContentLoaded', () => {
         closePopup(rsvPopup);
         await reloadRsvAfterSave();
     };
+    // Satu listener untuk semua tombol aksi pada kartu (event delegation)
     rsvList.addEventListener('click', e => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
@@ -837,6 +922,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (act === 'approve') confirmStatus(card, 'approved');
         else if (act === 'reject') confirmStatus(card, 'rejected');
         else if (act === 'reset') {
+            // Batalkan persetujuan/penolakan: kembalikan ke "menunggu"
             askConfirm({
                 title: 'Kembalikan ke Menunggu?',
                 message: `Status "${card.dataset.agenda}" akan kembali menjadi menunggu.`,
@@ -850,6 +936,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         } else if (act === 'edit') {
+            // Isi form edit dari atribut data-* kartu, lalu buka popup
             editingCard = card;
             fields.ruangan.value = card.dataset.idtempat;
             fields.tanggal.value = card.dataset.tanggal;

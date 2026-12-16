@@ -7,9 +7,11 @@
 #book-detail-popup .popup-actions { margin-top: 20px; }
 
 /* Pagination seragam: identik dengan .rsv-pagination (Reservasi Ruang) */
+/* Wadah & baris tombol pager */
 .simart-pager-wrap { margin: 20px 0 8px; }
 .simart-pager { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; }
 .simart-pager-wrap .simart-pager { margin: 0; }
+/* Tombol bulat 40px untuk tiap nomor halaman */
 .simart-pager button,
 .simart-pager a,
 .simart-pager .is-disabled {
@@ -20,6 +22,7 @@
     font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1;
     text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s;
 }
+/* Hover, fokus keyboard, halaman aktif, dan tombol nonaktif */
 .simart-pager button:hover:not(:disabled):not(.active),
 .simart-pager a:hover { background: #f6e4d9; border-color: #b44f32; color: #8f3e27; }
 .simart-pager button:focus-visible,
@@ -37,7 +40,7 @@
 .table-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
 .table-footer .simart-pager-wrap { margin: 0; }
 
-/* Reservasi: kartu compact */
+/* Reservasi: kartu compact (grid: kepala, rincian, peringatan di kiri; tombol aksi di kanan) */
 .rsv-list { gap: 10px; }
 .rsv-card {
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
@@ -61,13 +64,14 @@
     justify-content: flex-end; max-width: 330px;
 }
 .rsv-summary { margin-bottom: 14px; }
+/* Layar sempit: semua area ditumpuk 1 kolom, tombol aksi di bawah */
 @media (max-width: 850px) {
     .rsv-card { grid-template-columns: 1fr; grid-template-areas: "head" "details" "warn" "actions"; }
     .rsv-actions { max-width: none; justify-content: flex-start; margin-top: 10px; }
     .rsv-card-head { flex-direction: row; }
 }
 
-/* Pemanfaatan ruangan: 2 progress bar per ruang */
+/* Pemanfaatan ruangan: 2 progress bar per ruang (jumlah reservasi & jam terpakai) */
 .simart-room-list { gap: 22px; }
 .simart-room-name { display: block; font-size: .92rem; margin-bottom: 8px; }
 .simart-room-row .simart-room-meta { margin-bottom: 4px; }
