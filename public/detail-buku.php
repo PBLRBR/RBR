@@ -13,10 +13,10 @@ function renderBookNotFound(): void {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Buku tidak ditemukan | SIMART</title>
-        <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
+        <link rel="stylesheet" href="/css/style.css?v=20261216-page-color-controls">
         <link rel="stylesheet" href="/css/responsive.css?v=20261210-book-back-chevron">
     </head>
-    <body>
+    <body class="book-detail-page">
         <header class="navbar">
             <div class="container nav-container">
                 <a class="logo" href="/"><img src="<?= esc(cmsImage('logo')) ?>" alt="Logo" class="logo-image"><span class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>
@@ -63,11 +63,11 @@ $pageTitle = $judul . ' | SIMART';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/style.css?v=20261216-page-color-controls">
     <link rel="stylesheet" href="/css/responsive.css?v=20261210-book-back-chevron">
 </head>
 
-<body>
+<body class="book-detail-page">
     <!-- navbar -->
     <header class="navbar">
         <div class="container nav-container">

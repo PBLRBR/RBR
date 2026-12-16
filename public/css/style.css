@@ -6,6 +6,197 @@
 }
 
 :root {
+  /* COLOR SETTINGS — edit these named values to recolor common components. */
+  --btn-secondary-bg: #ece7de;
+  --btn-secondary-text: #27231e;
+  --btn-secondary-hover-bg: #e2ddd3;
+  --btn-secondary-border: #ece7de;
+  --nav-btn-secondary-bg: var(--btn-secondary-bg);
+  --nav-btn-secondary-text: var(--btn-secondary-text);
+  --nav-btn-secondary-border: var(--btn-secondary-border);
+  --home-hero-btn-secondary-bg: rgba(255, 255, 255, 0.14);
+  --home-hero-btn-secondary-text: #ffffff;
+  --home-hero-btn-secondary-border: rgba(255, 255, 255, 0.38);
+  --home-guestbook-btn-secondary-bg: #e5ae2f;
+  --home-guestbook-btn-secondary-text: #17140e;
+  --home-guestbook-btn-secondary-border: #e5ae2f;
+
+  /* Beranda: hero, Tentang preview, katalog preview, and ruang preview. */
+  --home-page-bg: #f8f5e8;
+  --home-page-text: #302720;
+  --home-hero-title: #fbf8ed;
+  --home-hero-copy: rgba(255, 255, 255, 0.9);
+  --home-about-bg: #f8f5e8;
+  --home-about-title: #302720;
+  --home-about-copy: #51483b;
+  --home-catalog-bg: #a36328;
+  --home-catalog-heading: #f8f5e8;
+  --home-catalog-card-bg: #f1e4cf;
+  --home-catalog-card-border: #eadbc5;
+  --home-catalog-cover-bg: #dce2cf;
+  --home-catalog-badge-bg: #e8eddf;
+  --home-catalog-badge-text: #52634a;
+  --home-catalog-card-title: #3c3027;
+  --home-rooms-bg: #f8f5e8;
+
+  /* Katalog page: page, filters, book cards, and pagination. */
+  --catalog-page-bg: #f5f3ee;
+  --catalog-filter-bg: #ffffff;
+  --catalog-filter-text: #302720;
+  --catalog-filter-border: #e2ddd3;
+  --catalog-book-card-bg: #ffffff;
+  --catalog-book-card-text: #302720;
+  --catalog-book-cover-bg: #ece7de;
+  --catalog-book-muted-text: #6d6b64;
+  --catalog-book-accent: #a8573f;
+  --catalog-book-border: #e2ddd3;
+  --catalog-pagination-bg: #ffffff;
+  --catalog-pagination-active: #a8573f;
+  --catalog-pagination-active-text: #ffffff;
+
+  /* Tentang page: intro, content, and image frame. */
+  --about-page-bg: #f5f3ee;
+  --about-content-bg: #ffffff;
+  --about-content-text: #302720;
+  --about-content-muted: #6d6b64;
+  --about-image-frame: #ece7de;
+  --about-page-accent: #a8573f;
+  --about-page-border: #e2ddd3;
+
+  /* Karya pages: listing cards and reading detail. */
+  --works-page-bg: #f5f3ee;
+  --works-card-bg: #fffdf8;
+  --works-card-text: #302720;
+  --works-card-muted: #6d6b64;
+  --works-card-accent: #a8573f;
+  --works-card-border: #e2ddd3;
+  --work-detail-page-bg: #f5f3ee;
+  --work-detail-content-bg: #fffdf8;
+  --work-detail-content-text: #302720;
+  --work-detail-muted: #6d6b64;
+  --work-detail-accent: #a8573f;
+
+  /* Detail buku and event pages. */
+  --book-detail-page-bg: #f5f3ee;
+  --book-detail-card-bg: #ffffff;
+  --book-detail-text: #302720;
+  --book-detail-muted: #6d6b64;
+  --book-detail-accent: #a8573f;
+  --event-page-bg: #f5f3ee;
+  --event-card-bg: #fffdf8;
+  --event-card-text: #302720;
+  --event-muted: #6d6b64;
+  --event-accent: #a8573f;
+  --event-detail-page-bg: #f5f3ee;
+  --event-detail-content-bg: #fffdf8;
+  --event-detail-text: #302720;
+  --event-detail-muted: #6d6b64;
+  --event-detail-accent: #a8573f;
+
+  /* Reservasi: calendar, room cards, form, and status colors. */
+  --reservation-page-bg: #f5f3ee;
+  --reservation-calendar-bg: #ffffff;
+  --reservation-calendar-text: #302720;
+  --reservation-calendar-muted: #6d6b64;
+  --reservation-calendar-border: #e2ddd3;
+  --reservation-room-bg: #ffffff;
+  --reservation-form-bg: #ffffff;
+  --reservation-form-text: #302720;
+  --reservation-form-border: #e2ddd3;
+  --reservation-accent: #a8573f;
+
+  /* Kunjungan and account pages: form, cards, and alerts. */
+  --guestbook-page-bg: #f5f3ee;
+  --guestbook-form-bg: #ffffff;
+  --guestbook-form-text: #302720;
+  --guestbook-form-border: #e2ddd3;
+  --guestbook-accent: #a8573f;
+  --auth-page-bg: #f5f3ee;
+  --auth-form-bg: #ffffff;
+  --auth-form-text: #302720;
+  --auth-form-border: #e2ddd3;
+  --auth-accent: #a8573f;
+  --profile-page-bg: #f5f3ee;
+  --profile-card-bg: #ffffff;
+  --profile-card-text: #302720;
+  --profile-card-muted: #6d6b64;
+  --profile-card-border: #e2ddd3;
+  --profile-accent: #a8573f;
+  --history-page-bg: #f5f3ee;
+  --history-table-bg: #ffffff;
+  --history-table-text: #302720;
+  --history-table-muted: #6d6b64;
+  --history-table-border: #e2ddd3;
+  --history-accent: #a8573f;
+
+  /* Page-level shared parts; these let each page have its own header/footer. */
+  --home-header-bg: #27231e;
+  --home-header-text: #f7f4eb;
+  --home-header-active: #e5ae2f;
+  --home-footer-bg: #302720;
+  --home-footer-text: #f7f4eb;
+  --catalog-header-bg: #27231e;
+  --catalog-header-text: #f7f4eb;
+  --catalog-header-active: #e5ae2f;
+  --catalog-footer-bg: #302720;
+  --catalog-footer-text: #f7f4eb;
+  --about-header-bg: #27231e;
+  --about-header-text: #f7f4eb;
+  --about-header-active: #e5ae2f;
+  --about-footer-bg: #302720;
+  --about-footer-text: #f7f4eb;
+  --works-header-bg: #27231e;
+  --works-header-text: #f7f4eb;
+  --works-header-active: #e5ae2f;
+  --works-footer-bg: #302720;
+  --works-footer-text: #f7f4eb;
+  --work-detail-header-bg: #27231e;
+  --work-detail-header-text: #f7f4eb;
+  --work-detail-header-active: #e5ae2f;
+  --work-detail-footer-bg: #302720;
+  --work-detail-footer-text: #f7f4eb;
+  --book-detail-header-bg: #27231e;
+  --book-detail-header-text: #f7f4eb;
+  --book-detail-header-active: #e5ae2f;
+  --book-detail-footer-bg: #302720;
+  --book-detail-footer-text: #f7f4eb;
+  --event-header-bg: #27231e;
+  --event-header-text: #f7f4eb;
+  --event-header-active: #e5ae2f;
+  --event-footer-bg: #302720;
+  --event-footer-text: #f7f4eb;
+  --event-detail-header-bg: #27231e;
+  --event-detail-header-text: #f7f4eb;
+  --event-detail-header-active: #e5ae2f;
+  --event-detail-footer-bg: #302720;
+  --event-detail-footer-text: #f7f4eb;
+  --reservation-header-bg: #27231e;
+  --reservation-header-text: #f7f4eb;
+  --reservation-header-active: #e5ae2f;
+  --reservation-footer-bg: #302720;
+  --reservation-footer-text: #f7f4eb;
+  --guestbook-header-bg: #27231e;
+  --guestbook-header-text: #f7f4eb;
+  --guestbook-header-active: #e5ae2f;
+  --guestbook-footer-bg: #302720;
+  --guestbook-footer-text: #f7f4eb;
+  --auth-header-bg: #27231e;
+  --auth-header-text: #f7f4eb;
+  --auth-header-active: #e5ae2f;
+  --auth-footer-bg: #302720;
+  --auth-footer-text: #f7f4eb;
+  --profile-header-bg: #27231e;
+  --profile-header-text: #f7f4eb;
+  --profile-header-active: #e5ae2f;
+  --profile-footer-bg: #302720;
+  --profile-footer-text: #f7f4eb;
+  --history-header-bg: #27231e;
+  --history-header-text: #f7f4eb;
+  --history-header-active: #e5ae2f;
+  --history-footer-bg: #302720;
+  --history-footer-text: #f7f4eb;
+
+  /* Global theme colors. */
   --color-primary: #b85434;
   --color-primary-hover: #9c4327;
   --color-secondary: #c88142;
@@ -409,13 +600,18 @@ body {
 }
 
 .btn-secondary {
-  background-color: #edf2f7;
-  color: #2d3748;
+  background-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
   padding: 10px 20px;
   border-radius: 6px;
+  border: 1px solid var(--btn-secondary-border);
   text-decoration: none;
-  border: none;
   cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background-color: var(--btn-secondary-hover-bg);
+  border-color: var(--btn-secondary-hover-bg);
 }
 
 .btn-outline {
@@ -1439,11 +1635,6 @@ h4 {
   background: var(--espresso);
   transform: translateY(-1px);
 }
-.btn-secondary {
-  background: #ece5d9;
-  color: var(--espresso);
-  border-radius: 999px;
-}
 .btn-outline {
   border-color: var(--ochre);
   color: var(--espresso);
@@ -1724,11 +1915,6 @@ h4 {
 .navbar .nav-menu a:hover {
   color: #e5ae2f;
 }
-.navbar .nav-auth .btn-secondary {
-  background: #ece7de;
-  color: #27231e;
-  border: 1px solid #ece7de;
-}
 .navbar .nav-auth .btn-primary,
 .navbar .nav-auth [data-logout] {
   background: #ad5d3d;
@@ -2006,11 +2192,6 @@ body:has(.home-hero) .home-hero {
 .navbar .nav-menu a:hover {
   color: #e5ae2f;
 }
-.navbar .nav-auth .btn-secondary {
-  background: #ece7de;
-  color: #27231e;
-  border-color: #ece7de;
-}
 .navbar .nav-auth .btn-primary,
 .navbar .nav-auth [data-logout] {
   background: #ad5d3d;
@@ -2183,15 +2364,6 @@ h4 {
 
 .btn-primary:hover {
   background: var(--color-primary-hover);
-}
-
-.btn-secondary {
-  background: var(--color-secondary);
-  color: var(--color-text-main);
-}
-
-.btn-secondary:hover {
-  background: var(--color-secondary-hover);
 }
 
 .btn-outline {
@@ -2495,16 +2667,6 @@ h4 {
   transform: none;
 }
 
-.btn-secondary {
-  border-radius: 6px;
-  background-color: var(--color-bg-muted);
-  color: var(--color-text-main);
-}
-
-.btn-secondary:hover {
-  background-color: var(--color-border);
-}
-
 .btn-outline {
   border-color: var(--color-border);
   border-radius: 6px;
@@ -2639,19 +2801,21 @@ body:has(.home-hero) .nav-auth {
   flex-wrap: wrap;
   gap: 12px;
 }
-.home-hero .hero-buttons .btn-primary,
-.home-hero .hero-buttons a[href="/kunjungan.php"] {
+.home-hero .hero-buttons .btn-primary {
   background: #e5ae2f;
   color: #17140e;
   border-color: #e5ae2f;
 }
 .home-hero .hero-buttons a[href="/kunjungan.php"] {
+  background: var(--home-guestbook-btn-secondary-bg);
+  color: var(--home-guestbook-btn-secondary-text);
+  border-color: var(--home-guestbook-btn-secondary-border);
   font-weight: 700;
 }
 .home-hero .hero-buttons .btn-secondary {
-  background: rgba(255, 255, 255, 0.14);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: var(--home-hero-btn-secondary-bg);
+  color: var(--home-hero-btn-secondary-text);
+  border: 1px solid var(--home-hero-btn-secondary-border);
 }
 .home-hero-bottom {
   grid-column: 1 / -1;
@@ -2914,9 +3078,9 @@ body:has(.home-hero) .home-hero {
   color: #e5ae2f;
 }
 .navbar .nav-auth .btn-secondary {
-  background: #ece7de;
-  color: #27231e;
-  border-color: #ece7de;
+  background: var(--nav-btn-secondary-bg);
+  color: var(--nav-btn-secondary-text);
+  border-color: var(--nav-btn-secondary-border);
 }
 .navbar .nav-auth .btn-primary,
 .navbar .nav-auth [data-logout] {
@@ -3284,4 +3448,259 @@ body:has(.home-hero) .profile-frame .about-slide.is-active {
     padding: 18px;
   }
 }
+
+/* PAGE COLOR MAP: edit the named controls in COLOR SETTINGS above. */
+body.home-page {
+  --active-bg: var(--home-page-bg); --active-text: var(--home-page-text);
+  --active-header-bg: var(--home-header-bg); --active-header-text: var(--home-header-text);
+  --active-header-highlight: var(--home-header-active);
+  --active-footer-bg: var(--home-footer-bg); --active-footer-text: var(--home-footer-text);
+  --active-surface: var(--home-catalog-card-bg); --active-muted-bg: var(--home-catalog-badge-bg);
+  --active-muted-text: var(--home-catalog-badge-text); --active-border: var(--home-catalog-card-border);
+  --active-accent: var(--home-guestbook-btn-secondary-bg);
+}
+body.catalog-page {
+  --active-bg: var(--catalog-page-bg); --active-text: var(--catalog-book-card-text);
+  --active-header-bg: var(--catalog-header-bg); --active-header-text: var(--catalog-header-text);
+  --active-header-highlight: var(--catalog-header-active);
+  --active-footer-bg: var(--catalog-footer-bg); --active-footer-text: var(--catalog-footer-text);
+  --active-surface: var(--catalog-book-card-bg); --active-muted-bg: var(--catalog-book-cover-bg);
+  --active-muted-text: var(--catalog-book-muted-text); --active-border: var(--catalog-book-border);
+  --active-accent: var(--catalog-book-accent);
+}
+body.about-page {
+  --active-bg: var(--about-page-bg); --active-text: var(--about-content-text);
+  --active-header-bg: var(--about-header-bg); --active-header-text: var(--about-header-text);
+  --active-header-highlight: var(--about-header-active);
+  --active-footer-bg: var(--about-footer-bg); --active-footer-text: var(--about-footer-text);
+  --active-surface: var(--about-content-bg); --active-muted-bg: var(--about-image-frame);
+  --active-muted-text: var(--about-content-muted); --active-border: var(--about-page-border);
+  --active-accent: var(--about-page-accent);
+}
+body.works-page {
+  --active-bg: var(--works-page-bg); --active-text: var(--works-card-text);
+  --active-header-bg: var(--works-header-bg); --active-header-text: var(--works-header-text);
+  --active-header-highlight: var(--works-header-active);
+  --active-footer-bg: var(--works-footer-bg); --active-footer-text: var(--works-footer-text);
+  --active-surface: var(--works-card-bg); --active-muted-bg: var(--works-page-bg);
+  --active-muted-text: var(--works-card-muted); --active-border: var(--works-card-border);
+  --active-accent: var(--works-card-accent);
+}
+body.work-detail-page {
+  --active-bg: var(--work-detail-page-bg); --active-text: var(--work-detail-content-text);
+  --active-header-bg: var(--work-detail-header-bg); --active-header-text: var(--work-detail-header-text);
+  --active-header-highlight: var(--work-detail-header-active);
+  --active-footer-bg: var(--work-detail-footer-bg); --active-footer-text: var(--work-detail-footer-text);
+  --active-surface: var(--work-detail-content-bg); --active-muted-bg: var(--work-detail-page-bg);
+  --active-muted-text: var(--work-detail-muted); --active-border: var(--work-detail-page-bg);
+  --active-accent: var(--work-detail-accent);
+}
+body.book-detail-page {
+  --active-bg: var(--book-detail-page-bg); --active-text: var(--book-detail-text);
+  --active-header-bg: var(--book-detail-header-bg); --active-header-text: var(--book-detail-header-text);
+  --active-header-highlight: var(--book-detail-header-active);
+  --active-footer-bg: var(--book-detail-footer-bg); --active-footer-text: var(--book-detail-footer-text);
+  --active-surface: var(--book-detail-card-bg); --active-muted-bg: var(--book-detail-page-bg);
+  --active-muted-text: var(--book-detail-muted); --active-border: var(--book-detail-page-bg);
+  --active-accent: var(--book-detail-accent);
+}
+body.event-page {
+  --active-bg: var(--event-page-bg); --active-text: var(--event-card-text);
+  --active-header-bg: var(--event-header-bg); --active-header-text: var(--event-header-text);
+  --active-header-highlight: var(--event-header-active);
+  --active-footer-bg: var(--event-footer-bg); --active-footer-text: var(--event-footer-text);
+  --active-surface: var(--event-card-bg); --active-muted-bg: var(--event-page-bg);
+  --active-muted-text: var(--event-muted); --active-border: var(--event-page-bg);
+  --active-accent: var(--event-accent);
+}
+body.event-detail-page {
+  --active-bg: var(--event-detail-page-bg); --active-text: var(--event-detail-text);
+  --active-header-bg: var(--event-detail-header-bg); --active-header-text: var(--event-detail-header-text);
+  --active-header-highlight: var(--event-detail-header-active);
+  --active-footer-bg: var(--event-detail-footer-bg); --active-footer-text: var(--event-detail-footer-text);
+  --active-surface: var(--event-detail-content-bg); --active-muted-bg: var(--event-detail-page-bg);
+  --active-muted-text: var(--event-detail-muted); --active-border: var(--event-detail-page-bg);
+  --active-accent: var(--event-detail-accent);
+}
+body.reservation-page {
+  --active-bg: var(--reservation-page-bg); --active-text: var(--reservation-form-text);
+  --active-header-bg: var(--reservation-header-bg); --active-header-text: var(--reservation-header-text);
+  --active-header-highlight: var(--reservation-header-active);
+  --active-footer-bg: var(--reservation-footer-bg); --active-footer-text: var(--reservation-footer-text);
+  --active-surface: var(--reservation-calendar-bg); --active-muted-bg: var(--reservation-page-bg);
+  --active-muted-text: var(--reservation-calendar-muted); --active-border: var(--reservation-calendar-border);
+  --active-accent: var(--reservation-accent);
+}
+body.guestbook-page {
+  --active-bg: var(--guestbook-page-bg); --active-text: var(--guestbook-form-text);
+  --active-header-bg: var(--guestbook-header-bg); --active-header-text: var(--guestbook-header-text);
+  --active-header-highlight: var(--guestbook-header-active);
+  --active-footer-bg: var(--guestbook-footer-bg); --active-footer-text: var(--guestbook-footer-text);
+  --active-surface: var(--guestbook-form-bg); --active-muted-bg: var(--guestbook-page-bg);
+  --active-muted-text: var(--guestbook-form-text); --active-border: var(--guestbook-form-border);
+  --active-accent: var(--guestbook-accent);
+}
+body.auth-page {
+  --active-bg: var(--auth-page-bg); --active-text: var(--auth-form-text);
+  --active-header-bg: var(--auth-header-bg); --active-header-text: var(--auth-header-text);
+  --active-header-highlight: var(--auth-header-active);
+  --active-footer-bg: var(--auth-footer-bg); --active-footer-text: var(--auth-footer-text);
+  --active-surface: var(--auth-form-bg); --active-muted-bg: var(--auth-page-bg);
+  --active-muted-text: var(--auth-form-text); --active-border: var(--auth-form-border);
+  --active-accent: var(--auth-accent);
+}
+body.profile-page {
+  --active-bg: var(--profile-page-bg); --active-text: var(--profile-card-text);
+  --active-header-bg: var(--profile-header-bg); --active-header-text: var(--profile-header-text);
+  --active-header-highlight: var(--profile-header-active);
+  --active-footer-bg: var(--profile-footer-bg); --active-footer-text: var(--profile-footer-text);
+  --active-surface: var(--profile-card-bg); --active-muted-bg: var(--profile-page-bg);
+  --active-muted-text: var(--profile-card-muted); --active-border: var(--profile-card-border);
+  --active-accent: var(--profile-accent);
+}
+body.history-page {
+  --active-bg: var(--history-page-bg); --active-text: var(--history-table-text);
+  --active-header-bg: var(--history-header-bg); --active-header-text: var(--history-header-text);
+  --active-header-highlight: var(--history-header-active);
+  --active-footer-bg: var(--history-footer-bg); --active-footer-text: var(--history-footer-text);
+  --active-surface: var(--history-table-bg); --active-muted-bg: var(--history-page-bg);
+  --active-muted-text: var(--history-table-muted); --active-border: var(--history-table-border);
+  --active-accent: var(--history-accent);
+}
+
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) {
+  background-color: var(--active-bg);
+  color: var(--active-text);
+  --color-primary: var(--active-accent);
+  --color-primary-hover: color-mix(in srgb, var(--active-accent) 82%, #000);
+  --color-secondary: var(--active-accent);
+  --color-secondary-hover: color-mix(in srgb, var(--active-accent) 82%, #000);
+  --color-bg-main: var(--active-bg);
+  --color-bg-card: var(--active-surface);
+  --color-bg-muted: var(--active-muted-bg);
+  --color-text-main: var(--active-text);
+  --color-text-muted: var(--active-muted-text);
+  --color-border: var(--active-border);
+  --ink: var(--active-text);
+  --parchment: var(--active-bg);
+  --paper: var(--active-surface);
+  --line: var(--active-border);
+  --terracotta: var(--active-accent);
+  --ochre: var(--active-accent);
+  --muted: var(--active-muted-text);
+  --btn-secondary-bg: var(--active-muted-bg);
+  --btn-secondary-text: var(--active-text);
+  --btn-secondary-hover-bg: var(--active-border);
+  --btn-secondary-border: var(--active-border);
+  --nav-btn-secondary-bg: var(--btn-secondary-bg);
+  --nav-btn-secondary-text: var(--btn-secondary-text);
+  --nav-btn-secondary-border: var(--btn-secondary-border);
+}
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) .navbar {
+  background-color: var(--active-header-bg);
+}
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) .navbar .logo-text,
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) .navbar .nav-menu a {
+  color: var(--active-header-text);
+}
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) .navbar .nav-menu a.active,
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) .navbar .nav-menu a:hover {
+  color: var(--active-header-highlight);
+}
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) .footer {
+  background-color: var(--active-footer-bg);
+  color: var(--active-footer-text);
+}
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) .footer h3,
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) .footer h4,
+body:is(.home-page, .catalog-page, .about-page, .works-page, .work-detail-page,
+  .book-detail-page, .event-page, .event-detail-page, .reservation-page,
+  .guestbook-page, .auth-page, .profile-page, .history-page) .footer a {
+  color: var(--active-footer-text);
+}
+
+/* Beranda section colors. */
+body.home-page .hero-content h1 { color: var(--home-hero-title); }
+body.home-page .hero-content p { color: var(--home-hero-copy); }
+body.home-page .tentang-section { background-color: var(--home-about-bg); }
+body.home-page .home-about-content h2 { color: var(--home-about-title); }
+body.home-page .home-about-content p { color: var(--home-about-copy); }
+body.home-page .katalog-preview { background-color: var(--home-catalog-bg); }
+body.home-page .katalog-preview .section-header h2,
+body.home-page .katalog-preview .section-header p,
+body.home-page .katalog-preview .section-header .btn-outline { color: var(--home-catalog-heading); }
+body.home-page .katalog-preview .book-card {
+  background-color: var(--home-catalog-card-bg);
+  border-color: var(--home-catalog-card-border);
+}
+body.home-page .katalog-preview .book-cover { background-color: var(--home-catalog-cover-bg); }
+body.home-page .katalog-preview .category-badge {
+  background-color: var(--home-catalog-badge-bg);
+  color: var(--home-catalog-badge-text);
+}
+body.home-page .katalog-preview .book-info h3 { color: var(--home-catalog-card-title); }
+body.home-page .ruang-section { background-color: var(--home-rooms-bg); }
+
+/* Section colors on the remaining pages. */
+body.catalog-page .filter-panel { background: var(--catalog-filter-bg); border-color: var(--catalog-filter-border); color: var(--catalog-filter-text); }
+body.catalog-page .book-card { background: var(--catalog-book-card-bg); border-color: var(--catalog-book-border); color: var(--catalog-book-card-text); }
+body.catalog-page .book-cover { background: var(--catalog-book-cover-bg); }
+body.catalog-page .book-card .category-badge { color: var(--catalog-book-accent); }
+body.catalog-page .book-card .author { color: var(--catalog-book-muted-text); }
+body.catalog-page .book-pagination button { background: var(--catalog-pagination-bg); }
+body.catalog-page .book-pagination button.active,
+body.catalog-page .book-pagination button[aria-current="page"] { background: var(--catalog-pagination-active); border-color: var(--catalog-pagination-active); color: var(--catalog-pagination-active-text); }
+body.about-page .editorial-hero, body.about-page .story-card { background: var(--about-content-bg); border-color: var(--about-page-border); color: var(--about-content-text); }
+body.about-page .tentang-content p, body.about-page .story-card p { color: var(--about-content-muted); }
+body.about-page .profile-frame, body.about-page .image-placeholder { background: var(--about-image-frame); }
+body.about-page .sub-title, body.about-page .story-mark { color: var(--about-page-accent); }
+body.works-page .story-card { background: var(--works-card-bg); border-color: var(--works-card-border); color: var(--works-card-text); }
+body.works-page .story-card p { color: var(--works-card-muted); }
+body.works-page .story-card .category-badge, body.works-page .story-card .story-mark, body.works-page .event-date { color: var(--works-card-accent); }
+body.work-detail-page .book-detail-content, body.work-detail-page .story-full-text, body.work-detail-page .editorial-hero { background: var(--work-detail-content-bg); color: var(--work-detail-content-text); }
+body.work-detail-page .book-author, body.work-detail-page .book-description { color: var(--work-detail-muted); }
+body.work-detail-page .book-detail-eyebrow { color: var(--work-detail-accent); }
+body.book-detail-page .book-detail-content, body.book-detail-page .editorial-hero { background: var(--book-detail-card-bg); color: var(--book-detail-text); }
+body.book-detail-page .book-author, body.book-detail-page .book-description, body.book-detail-page .book-note { color: var(--book-detail-muted); }
+body.book-detail-page .book-detail-eyebrow, body.book-detail-page .book-price { color: var(--book-detail-accent); }
+body.event-page .story-card { background: var(--event-card-bg); color: var(--event-card-text); }
+body.event-page .story-card p { color: var(--event-muted); }
+body.event-page .event-date, body.event-page .story-mark { color: var(--event-accent); }
+body.event-detail-page .book-detail-content, body.event-detail-page .editorial-hero { background: var(--event-detail-content-bg); color: var(--event-detail-text); }
+body.event-detail-page .book-author, body.event-detail-page .book-description { color: var(--event-detail-muted); }
+body.event-detail-page .book-detail-eyebrow, body.event-detail-page .event-detail-icon { color: var(--event-detail-accent); }
+body.reservation-page .calendar-card, body.reservation-page .schedule-info-box { background: var(--reservation-calendar-bg); border-color: var(--reservation-calendar-border); color: var(--reservation-calendar-text); }
+body.reservation-page .calendar-weekdays, body.reservation-page .calendar-legend { color: var(--reservation-calendar-muted); }
+body.reservation-page .ruang-card { background: var(--reservation-room-bg); }
+body.reservation-page .reservation-form { background: var(--reservation-form-bg); border-color: var(--reservation-form-border); color: var(--reservation-form-text); }
+body.reservation-page .calendar-days span.selected, body.reservation-page .calendar-days span.has-event { background: var(--reservation-accent); }
+body.guestbook-page .reservation-form { background: var(--guestbook-form-bg); border-color: var(--guestbook-form-border); color: var(--guestbook-form-text); }
+body.guestbook-page .page-content > h1, body.guestbook-page .page-content > h2 { color: var(--guestbook-accent); }
+body.auth-page .reservation-form, body.auth-page .editorial-hero { background: var(--auth-form-bg); border-color: var(--auth-form-border); color: var(--auth-form-text); }
+body.auth-page .page-content > h1, body.auth-page .page-content > h2 { color: var(--auth-accent); }
+body.profile-page .profile-card, body.profile-page .reservation-form { background: var(--profile-card-bg); border-color: var(--profile-card-border); color: var(--profile-card-text); }
+body.profile-page .user-email-text, body.profile-page .user-name { color: var(--profile-card-muted); }
+body.profile-page .role-badge, body.profile-page .form-divider { color: var(--profile-accent); }
+body.history-page .data-table { background: var(--history-table-bg); color: var(--history-table-text); }
+body.history-page .data-table th, body.history-page .data-table td { border-color: var(--history-table-border); }
+body.history-page .data-table th { color: var(--history-table-muted); }
+body.history-page .page-content > h1, body.history-page .page-content > h2 { color: var(--history-accent); }
 

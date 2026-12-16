@@ -9,13 +9,13 @@ $pageTitle = 'Reset Password | SIMART';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/style.css?v=20261216-page-color-controls">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
     <link rel="stylesheet" href="/css/password-visibility.css?v=<?= filemtime(__DIR__ . '/css/password-visibility.css') ?>">
     <script defer src="/js/password-visibility.js?v=<?= filemtime(__DIR__ . '/js/password-visibility.js') ?>"></script>
 </head>
 
-<body>
+<body class="auth-page">
     <main class="container page-content">
         <h1>Atur Password Baru</h1>
 

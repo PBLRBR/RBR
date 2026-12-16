@@ -33,10 +33,10 @@ $paragraphs = preg_split('/\R\s*\R/u', trim((string) ($work['isi_karya'] ?? ''))
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261210-karya-chevron">
+    <link rel="stylesheet" href="/css/style.css?v=20261216-page-color-controls">
     <link rel="stylesheet" href="/css/responsive.css?v=20261210-karya-chevron">
 </head>
-<body>
+<body class="work-detail-page">
     <header class="navbar">
         <div class="container nav-container">
             <a class="logo" href="/"><img src="<?= esc(cmsImage('logo')) ?>" alt="Logo" class="logo-image"><span class="logo-text"><?= esc(cmsSetting('nama_website')) ?></span></a>

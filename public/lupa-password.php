@@ -9,11 +9,11 @@ $pageTitle = 'Lupa Password | SIMART';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261128-public-qa">
+    <link rel="stylesheet" href="/css/style.css?v=20261216-page-color-controls">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
 </head>
 
-<body>
+<body class="auth-page">
     <main class="container page-content">
         <h1>Lupa Password</h1>
         <p class="subtitle">Masukkan email akunmu. Jika terdaftar, tautan reset akan dikirim.</p>

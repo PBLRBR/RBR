@@ -22,11 +22,11 @@ foreach ($preview as $b) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle) ?></title>
-    <link rel="stylesheet" href="/css/style.css?v=20261215-home-catalog-cards">
+    <link rel="stylesheet" href="/css/style.css?v=20261216-page-color-controls">
     <link rel="stylesheet" href="/css/responsive.css?v=20261128-public-qa">
 </head>
 
-<body>
+<body class="home-page">
     <!-- navbar -->
     <header class="navbar">
         <div class="container nav-container">
